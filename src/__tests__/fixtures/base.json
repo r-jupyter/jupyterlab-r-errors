@@ -1,0 +1,61 @@
+{
+  "conditions": [
+    {
+      "bullets": [],
+      "call": "g(x)",
+      "class": ["simpleError", "error", "condition"],
+      "footer": [],
+      "location": null,
+      "message": [
+        {
+          "text": "boom"
+        }
+      ]
+    }
+  ],
+  "ename": "simpleError",
+  "evalue": "boom",
+  "frames": [
+    {
+      "call": "f(1)",
+      "error": false,
+      "location": {
+        "cell": 8,
+        "column": 1,
+        "line": 1
+      },
+      "namespace": null,
+      "parent": 0,
+      "scope": "global",
+      "visible": true
+    },
+    {
+      "call": "g(x)",
+      "error": false,
+      "location": {
+        "cell": 4,
+        "column": 6,
+        "line": 1
+      },
+      "namespace": null,
+      "parent": 1,
+      "scope": "global",
+      "visible": true
+    },
+    {
+      "call": "stop(\"boom\")",
+      "error": true,
+      "location": {
+        "cell": 4,
+        "column": 6,
+        "line": 2
+      },
+      "namespace": "base",
+      "parent": 2,
+      "scope": "::",
+      "visible": true
+    }
+  ],
+  "frames_omitted": 0,
+  "version": 1
+}

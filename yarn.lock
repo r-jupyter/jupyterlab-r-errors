@@ -1344,7 +1344,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/apputils@npm:^4.8.0":
+"@jupyterlab/apputils@npm:^4.0.0, @jupyterlab/apputils@npm:^4.8.0":
   version: 4.8.0
   resolution: "@jupyterlab/apputils@npm:4.8.0"
   dependencies:
@@ -1488,6 +1488,33 @@ __metadata:
     "@plutojl/lang-julia": ^1.2.0
     yjs: ^13.5.40
   checksum: 2f5fc97b5e37c55aae89bb43be16e6208360c24a922fb1d8c81970f8f820e216b3bb5ff6d2199be2267f10f7c9abfb2b907696b2c1bc92a3a41164228f8cca86
+  languageName: node
+  linkType: hard
+
+"@jupyterlab/console@npm:^4.0.0":
+  version: 4.7.0
+  resolution: "@jupyterlab/console@npm:4.7.0"
+  dependencies:
+    "@jupyter/ydoc": ^4.0.0
+    "@jupyterlab/apputils": ^4.8.0
+    "@jupyterlab/cells": ^4.7.0
+    "@jupyterlab/codeeditor": ^4.7.0
+    "@jupyterlab/codemirror": ^4.7.0
+    "@jupyterlab/coreutils": ^6.7.0
+    "@jupyterlab/nbformat": ^4.7.0
+    "@jupyterlab/observables": ^5.7.0
+    "@jupyterlab/outputarea": ^4.7.0
+    "@jupyterlab/rendermime": ^4.7.0
+    "@jupyterlab/services": ^7.7.0
+    "@jupyterlab/translation": ^4.7.0
+    "@jupyterlab/ui-components": ^4.7.0
+    "@lumino/coreutils": ^2.2.3
+    "@lumino/disposable": ^2.1.6
+    "@lumino/dragdrop": ^2.1.9
+    "@lumino/messaging": ^2.0.5
+    "@lumino/signaling": ^2.1.6
+    "@lumino/widgets": ^2.11.0
+  checksum: d2e999c31b7996678f4058d71a2070ef1d572c37488ccca8e88ee4427cec7fe41986bb93ca9f6e5de00b5461c20f9853f7820afd949cff3694bca4aacc27e9f7
   languageName: node
   linkType: hard
 
@@ -1673,7 +1700,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/notebook@npm:^4.7.0":
+"@jupyterlab/notebook@npm:^4.0.0, @jupyterlab/notebook@npm:^4.7.0":
   version: 4.7.0
   resolution: "@jupyterlab/notebook@npm:4.7.0"
   dependencies:
@@ -1749,7 +1776,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/rendermime-interfaces@npm:^3.15.0":
+"@jupyterlab/rendermime-interfaces@npm:^3.0.0, @jupyterlab/rendermime-interfaces@npm:^3.15.0":
   version: 3.15.0
   resolution: "@jupyterlab/rendermime-interfaces@npm:3.15.0"
   dependencies:
@@ -1759,7 +1786,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/rendermime@npm:^4.7.0":
+"@jupyterlab/rendermime@npm:^4.0.0, @jupyterlab/rendermime@npm:^4.7.0":
   version: 4.7.0
   resolution: "@jupyterlab/rendermime@npm:4.7.0"
   dependencies:
@@ -1778,7 +1805,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@jupyterlab/services@npm:^7.7.0":
+"@jupyterlab/services@npm:^7.0.0, @jupyterlab/services@npm:^7.7.0":
   version: 7.7.0
   resolution: "@jupyterlab/services@npm:7.7.0"
   dependencies:
@@ -2241,7 +2268,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lumino/widgets@npm:^1.37.2 || ^2.11.0, @lumino/widgets@npm:^2.11.0":
+"@lumino/widgets@npm:^1.37.2 || ^2.11.0, @lumino/widgets@npm:^2.0.0, @lumino/widgets@npm:^2.11.0":
   version: 2.11.0
   resolution: "@lumino/widgets@npm:2.11.0"
   dependencies:
@@ -2463,8 +2490,15 @@ __metadata:
     "@jupyter/builder": ^1.2.0
     "@jupyter/eslint-plugin": ^1.4.0
     "@jupyterlab/application": ^4.0.0
+    "@jupyterlab/apputils": ^4.0.0
+    "@jupyterlab/console": ^4.0.0
+    "@jupyterlab/notebook": ^4.0.0
+    "@jupyterlab/rendermime": ^4.0.0
+    "@jupyterlab/rendermime-interfaces": ^3.0.0
+    "@jupyterlab/services": ^7.0.0
     "@jupyterlab/settingregistry": ^4.0.0
     "@jupyterlab/testutils": ^4.0.0
+    "@lumino/widgets": ^2.0.0
     "@types/jest": ^29.2.0
     "@types/json-schema": ^7.0.11
     "@types/react": ^18.0.26

@@ -1,5 +1,189 @@
 /*
-    See the JupyterLab Developer Guide for useful CSS Patterns:
+    The panel of an R error: the message on the left, the backtrace on the
+    right, stacked when the output area is narrow.
 
+    See the JupyterLab Developer Guide for useful CSS Patterns:
     https://jupyterlab.readthedocs.io/en/stable/developer/css.html
 */
+
+/* The kernel publishes the error's data just before its error output: the
+   panel replaces the error's text. */
+.jp-OutputArea-child:has(.jp-RErrors)
+  + .jp-OutputArea-child:has(
+    [data-mime-type='application/vnd.jupyter.stderr']
+  ) {
+  display: none;
+}
+
+.jp-RErrors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 8px 12px;
+  background: var(--jp-rendermime-error-background);
+  color: var(--jp-content-font-color1);
+  font-family: var(--jp-code-font-family);
+  font-size: var(--jp-code-font-size);
+  line-height: var(--jp-code-line-height);
+}
+
+.jp-RErrors code {
+  font-family: var(--jp-code-font-family);
+  font-size: inherit;
+  background: none;
+  padding: 0;
+  color: var(--jp-mirror-editor-variable-color, inherit);
+}
+
+/* cli's inline markup, as cli shows it in a console: the data keeps the
+   raw values, and the decorations are only drawn. */
+.jp-RErrors-text code,
+.jp-RErrors-bulletText code {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--jp-layout-color0);
+}
+
+.jp-RErrors-fn::after,
+.jp-RErrors-fun::after {
+  content: '()';
+}
+
+.jp-RErrors-cls::before {
+  content: '<';
+}
+
+.jp-RErrors-cls::after {
+  content: '>';
+}
+
+.jp-RErrors-val {
+  color: var(--jp-mirror-editor-string-color, inherit);
+}
+
+.jp-RErrors-message {
+  flex: 1 1 28em;
+  min-width: 0;
+}
+
+.jp-RErrors-condition + .jp-RErrors-condition {
+  margin-top: 8px;
+}
+
+.jp-RErrors-header {
+  font-weight: bold;
+  color: var(--jp-error-color1);
+}
+
+.jp-RErrors-location {
+  margin-left: 1em;
+  font-weight: normal;
+  color: var(--jp-content-font-color2);
+}
+
+.jp-RErrors-text {
+  white-space: pre-wrap;
+}
+
+.jp-RErrors-bullets,
+.jp-RErrors-footer {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.jp-RErrors-footer {
+  margin-top: 4px;
+  color: var(--jp-content-font-color2);
+}
+
+.jp-RErrors-bullet {
+  display: flex;
+  gap: 0.5em;
+}
+
+.jp-RErrors-symbol {
+  flex: 0 0 1em;
+  text-align: center;
+}
+
+.jp-RErrors-bulletText {
+  white-space: pre-wrap;
+  min-width: 0;
+}
+
+.jp-RErrors-bullet[data-type='info'] .jp-RErrors-symbol {
+  color: var(--jp-info-color1);
+}
+
+.jp-RErrors-bullet[data-type='cross'] .jp-RErrors-symbol {
+  color: var(--jp-error-color1);
+}
+
+.jp-RErrors-bullet[data-type='tick'] .jp-RErrors-symbol {
+  color: var(--jp-success-color1);
+}
+
+.jp-RErrors-bullet[data-type='warning'] .jp-RErrors-symbol {
+  color: var(--jp-warn-color1);
+}
+
+.jp-RErrors-bullet[data-type='indent'] {
+  padding-left: 1.5em;
+}
+
+.jp-RErrors-backtrace {
+  flex: 1 1 24em;
+  min-width: 0;
+  border-left: 2px solid var(--jp-border-color2);
+  padding-left: 12px;
+}
+
+.jp-RErrors-backtraceHeader {
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+  font-weight: bold;
+  color: var(--jp-content-font-color2);
+}
+
+.jp-RErrors-toggle {
+  font: inherit;
+  font-weight: normal;
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--jp-content-link-color);
+  cursor: pointer;
+}
+
+.jp-RErrors-frame {
+  overflow-wrap: anywhere;
+}
+
+.jp-RErrors-frames {
+  margin: 4px 0 0;
+  padding-left: 2em;
+}
+
+.jp-RErrors-frames.jp-mod-tree {
+  list-style: none;
+  padding-left: 0;
+}
+
+.jp-RErrors-frames.jp-mod-tree .jp-RErrors-frame {
+  padding-left: calc(var(--jp-rerrors-depth, 0) * 1em);
+}
+
+.jp-RErrors-frame.jp-mod-error > .jp-RErrors-call {
+  font-weight: bold;
+  color: var(--jp-error-color1);
+}
+
+.jp-RErrors-frame.jp-mod-hidden {
+  opacity: 0.6;
+}
+
+.jp-RErrors-omitted {
+  color: var(--jp-content-font-color2);
+}
