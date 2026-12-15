@@ -280,18 +280,18 @@ function renderBacktrace(data: IErrorData): HTMLElement {
   const full = element('ol', 'jp-RErrors-frames jp-mod-tree');
   const depth = depths(frames);
   frames.forEach((frame, i) => full.appendChild(renderFrame(frame, depth[i])));
-  if (data.frames_omitted > 0) {
+  if ((data.frames_omitted ?? 0) > 0) {
     full.appendChild(
       element(
         'li',
         'jp-RErrors-omitted',
-        `… ${data.frames_omitted} frames omitted`
+        `… ${data.frames_omitted ?? 0} frames omitted`
       )
     );
   }
 
   // The toggle only when the full trace shows more than the branch.
-  const total = frames.length + data.frames_omitted;
+  const total = frames.length + (data.frames_omitted ?? 0);
   if (short.childElementCount === total) {
     toggle.hidden = true;
   }

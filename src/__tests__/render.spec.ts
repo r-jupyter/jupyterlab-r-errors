@@ -33,6 +33,35 @@ describe('isErrorData', () => {
     expect(isErrorData(null)).toBe(false);
     expect(isErrorData('error')).toBe(false);
   });
+
+  // The panel hides the error's text: data that makes no readable panel
+  // is not rendered, and the text shows.
+  it('refuses data that makes no readable panel', () => {
+    const condition = base.conditions[0];
+    expect(isErrorData({ ...base, conditions: [], frames: [] })).toBe(false);
+    expect(
+      isErrorData({ ...base, conditions: [{ ...condition, message: [] }] })
+    ).toBe(false);
+    expect(
+      isErrorData({
+        ...base,
+        conditions: [{ ...condition, message: [{ text: '  ' }] }]
+      })
+    ).toBe(false);
+    expect(
+      isErrorData({ ...base, conditions: [{ ...condition, bullets: [{}] }] })
+    ).toBe(false);
+    expect(isErrorData({ ...base, frames: [{ call: 'f()' }] })).toBe(false);
+    expect(
+      isErrorData({ ...base, frames: [{ ...base.frames[0], parent: 2 }] })
+    ).toBe(false);
+  });
+
+  it('accepts every fixture the kernel published', () => {
+    for (const data of [base, cliMarkup, deep, rlangChain]) {
+      expect(isErrorData(data)).toBe(true);
+    }
+  });
 });
 
 describe('renderError', () => {
