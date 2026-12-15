@@ -263,7 +263,7 @@ data.
 - Locations: `In [12], line 3` links to that cell and line, opening the
   file editor for `file` locations. Cells whose execution count is no
   longer in the notebook are shown without a link.
-- Settings: turn the panel off (show the `error` output), and choose what
+- Settings (later): turn the panel off (show the `error` output), and choose what
   is folded by default.
 - Theme: JupyterLab's CSS variables, for light and dark themes.
 
@@ -272,13 +272,28 @@ data.
 - What VS Code, GitHub and nbconvert show for the data in saved notebooks:
   r-jupyter/jupyterlab-r-errors#2.
 
+## Scope of the first release
+
+The first release follows xeus-r 0.12.0 closely, and does little:
+
+- The comm, the renderer, and hiding the `error` output.
+- The message with its bullets on the left, the branch of the backtrace on
+  the right, stacked when narrow; a toggle for the full trace.
+- Locations shown as text, `In [12], line 3`.
+- Jest tests on sample data from real errors.
+- Released on PyPI. npm and conda-forge later.
+
+Later: clickable locations (jupyter-xeus/xeus-r#335), folding package
+frames, settings, UI tests, conda-forge.
+
+The data format is the part to get right first: the kernel ships it, and it
+cannot change within version 1, though fields can be added. The extension
+ignores fields it does not know.
+
 ## Milestones
 
 1. This design, agreed.
-2. A sample of the data format (fixtures from real errors) and the
-   renderer against them, with Jest tests; no kernel needed.
-3. The kernel side in xeus-r: the comm target, the data and the option.
-   The extension opens the comm.
-4. Clickable locations (#335).
-5. Release on PyPI and conda-forge as `jupyterlab-r-errors`, npm
-   `@r-jupyter/jupyterlab-errors`.
+2. The kernel side in xeus-r, before 0.12.0: the comm target, the data and
+   the option.
+3. The extension's first release, against sample data and then the kernel.
+4. Later: clickable locations, settings, conda-forge.
