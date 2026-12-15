@@ -173,12 +173,16 @@
 }
 
 .jp-RErrors-frame {
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+/* Numbers inside the line, which the ellipsis would clip otherwise. */
 .jp-RErrors-frames {
   margin: 4px 0 0;
-  padding-left: 2em;
+  padding-left: 0;
+  list-style-position: inside;
 }
 
 .jp-RErrors-frames.jp-mod-tree {

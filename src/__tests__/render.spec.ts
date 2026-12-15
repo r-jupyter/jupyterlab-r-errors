@@ -6,6 +6,7 @@
 import { IErrorData, isErrorData } from '../data';
 import {
   branch,
+  callName,
   frameLabel,
   locationText,
   PANEL_CLASS,
@@ -39,7 +40,7 @@ describe('renderError', () => {
     const node = renderError(fixture(base));
 
     expect(node.classList.contains(PANEL_CLASS)).toBe(true);
-    expect(texts(node, '.jp-RErrors-header')[0]).toMatch(/^Error in g\(x\):/);
+    expect(texts(node, '.jp-RErrors-header')[0]).toMatch(/^Error in g\(\):/);
     expect(texts(node, '.jp-RErrors-text')).toEqual(['boom']);
     expect(
       texts(node, '.jp-RErrors-frames:not(.jp-mod-tree) .jp-RErrors-call')
@@ -120,6 +121,31 @@ describe('branch', () => {
     // 1 <- 2 <- 4, and 3 called from 1.
     const frames = [frame(0), frame(1), frame(1), frame(2, true)];
     expect(branch(frames)).toEqual([0, 1, 3]);
+  });
+
+  it('keeps the generic that dispatched, an earlier sibling', () => {
+    const frame = (parent: number, error = false) => ({
+      call: 'f()',
+      parent,
+      namespace: null,
+      scope: null,
+      visible: true,
+      error,
+      location: null
+    });
+    // summarise() dispatches to summarise.grouped_df(), which raises.
+    const frames = [frame(0), frame(0), frame(2, true)];
+    expect(branch(frames)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('callName', () => {
+  it('names the function, as rlang does in headers', () => {
+    expect(callName('summarise(group_by(mtcars, cyl), m = 1)')).toBe(
+      'summarise()'
+    );
+    expect(callName('dplyr::mutate(df, y = 1)')).toBe('dplyr::mutate()');
+    expect(callName('(function(x) x)(1)')).toBe('(function(x) x)(1)');
   });
 });
 

@@ -132,7 +132,7 @@ export function conditionHeader(
   }
   return [
     document.createTextNode(`${prefix} in `),
-    element('code', undefined, condition.call),
+    element('code', undefined, callName(condition.call)),
     document.createTextNode(':')
   ];
 }
@@ -203,12 +203,28 @@ export function branch(frames: IFrame[]): number[] {
     i = frames.length - 1;
   }
 
+  // A frame's earlier siblings are on the stack too, such as the generic
+  // that dispatched to a method: rlang shows them, as one level.
   const path: number[] = [];
   while (i >= 0) {
     path.unshift(i);
+    let j = i - 1;
+    while (j >= 0 && frames[j].parent === frames[i].parent) {
+      path.unshift(j);
+      j--;
+    }
     i = frames[i].parent - 1;
   }
   return path.filter(k => frames[k].visible);
+}
+
+/**
+ * The function of a call, as rlang names it in headers: `f()` for
+ * `f(x, y)`. Other calls, such as those of anonymous functions, are kept.
+ */
+export function callName(call: string): string {
+  const match = /^((?:[A-Za-z.][\w.]*:::?)?[A-Za-z.][\w.]*)\(/.exec(call);
+  return match ? `${match[1]}()` : call;
 }
 
 function depths(frames: IFrame[]): number[] {
@@ -228,7 +244,17 @@ function renderFrame(frame: IFrame, depth: number): HTMLElement {
     item.classList.add('jp-mod-hidden');
   }
   item.style.setProperty('--jp-rerrors-depth', String(depth));
-  item.appendChild(element('code', 'jp-RErrors-call', frameLabel(frame)));
+  // One line per frame: the kernel sends calls whole, on several lines
+  // when R deparses them so. The whole call shows on hover.
+  const label = frameLabel(frame);
+  const lines = label.split('\n');
+  const call = element(
+    'code',
+    'jp-RErrors-call',
+    lines.length > 1 ? `${lines[0].replace(/\s+$/, '')} …` : label
+  );
+  call.title = label;
+  item.appendChild(call);
   const where = locationText(frame.location);
   if (where) {
     item.appendChild(element('span', 'jp-RErrors-location', where));
