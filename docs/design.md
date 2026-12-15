@@ -135,14 +135,21 @@ says everything for readers without the extension; this is for rendering.
     {
       "class": ["rlang_error", "error", "condition"],
       "header": "Error in `outer()`:",
-      "message": ["Outer failed."],
+      "message": "Outer failed.",
+      "bullets": [],
+      "footer": [],
       "call": "outer()",
       "location": { "cell": 12, "line": 3, "column": 1 }
     },
     {
       "class": ["rlang_error", "error", "condition"],
       "header": "Caused by error in `inner()`:",
-      "message": ["Can't do it.", "ℹ Some info."],
+      "message": "Can't do it.",
+      "bullets": [
+        { "type": "info", "text": "Some info." },
+        { "type": "cross", "text": "`x` is a <character>." }
+      ],
+      "footer": [],
       "call": "inner()",
       "location": { "cell": 11, "line": 6, "column": 17 }
     }
@@ -166,8 +173,35 @@ says everything for readers without the extension; this is for rendering.
   to the `error` output for others (it does not hide it).
 - `ename`, `evalue`: as in the `error` output, to pair the two.
 - `conditions`: the error and its chained parents, from the error raised
-  last to the cause. Messages are plain text lines, without ANSI styles;
-  cli's bullets are kept as text.
+  last to the cause. Each has:
+  - `header`: what precedes the message in R's console, `Error in f():`
+    or `Caused by error in g():`.
+  - `message`: the message's first line, as text without ANSI styles. cli's
+    inline markup stays in its plain form (`` `x` ``, `<character>`,
+    `mean()`).
+  - `bullets` and `footer`: the lines that follow, each with its type, as
+    rlang's and cli's bullets have them:
+
+    | R name | `type`    | console |
+    | ------ | --------- | ------- |
+    | `i`    | `info`    | ℹ       |
+    | `x`    | `cross`   | ✖       |
+    | `v`    | `tick`    | ✔       |
+    | `*`    | `bullet`  | •       |
+    | `!`    | `warning` | !       |
+    | `>`    | `arrow`   | →       |
+    | `" "`  | `indent`  |         |
+    | `""`   | `text`    |         |
+
+    The kernel takes them from the condition's `body` and `footer` when it
+    has them (`cli::cli_abort()`, and rlang errors of packages that use
+    cli's format). When rlang has already joined them into the message
+    (`rlang::abort()` with bullets, from code that does not), the kernel
+    splits the message into lines, and reads a line's type from its leading
+    symbol, in cli's Unicode or ASCII symbols. Other lines are `text`.
+
+  - Other conditions than rlang's: `message` is the first line,
+    `bullets` the other lines as `text`.
 - `frames`: the calls from the cell to the error, in call order, as rlang's
   trace has them: `parent` is the index (1-based, 0 for the top) of the
   calling frame, so the renderer can draw the tree and collapse branches.
@@ -222,7 +256,10 @@ data.
   when the output area is narrow.
 - The backtrace: the branch from the cell to the error, as rlang's
   `"branch"` shows it, with the frames of packages folded and expandable.
-  The full tree on demand.
+- The full trace: a toggle shows all the frames as a tree, as
+  `rlang::last_trace(drop = FALSE)` prints it, with the frames rlang hides
+  (`visible: false`). The data carries the full tree, within the size
+  bounds; the branch is computed by the extension.
 - Locations: `In [12], line 3` links to that cell and line, opening the
   file editor for `file` locations. Cells whose execution count is no
   longer in the notebook are shown without a link.
@@ -232,13 +269,8 @@ data.
 
 ## Open questions
 
-1. What VS Code and GitHub show for an unknown MIME type, for notebooks
-   saved with the data (by the extension or `xeusr.error_data = TRUE`) and
-   opened there.
-2. Messages: plain lines only, or also cli's structure (bullets as
-   `{ "type": "info", "text": ... }`) so the panel can style them?
-3. Should the panel also offer `rlang::last_trace()`'s full trace, or is the
-   tree with folding enough?
+- What VS Code, GitHub and nbconvert show for the data in saved notebooks:
+  r-jupyter/jupyterlab-r-errors#2.
 
 ## Milestones
 
