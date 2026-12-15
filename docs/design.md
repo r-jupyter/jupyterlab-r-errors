@@ -28,7 +28,8 @@ JupyterLab renders an `error` output from its `ename`, `evalue` and
 error cannot travel in it.
 
 The kernel therefore publishes the structure as a `display_data` output,
-just before the `error` output:
+just before the `error` output, when the extension asks for it (see
+[Turning the data on](#turning-the-data-on)):
 
 ```json
 {
@@ -78,6 +79,47 @@ Alternatives considered:
   it.
 - **Replacing the `error` output with `display_data`**: tools that rely on
   `error` outputs would break.
+
+## Turning the data on
+
+The kernel cannot tell what a frontend can display: the Jupyter protocol has
+no message for it. The kernel publishes the data only when the extension
+asks for it, over a comm, so that frontends and notebooks without the
+extension never carry it.
+
+The comm is part of this specification, as the data format is: another R
+kernel can implement it.
+
+- Target: `r-jupyter.errors`, registered by the kernel at startup.
+- When a notebook or console connects to a kernel whose language is R, and
+  again after each restart, the extension opens a comm to that target with
+  `{ "version": 1 }`.
+- The kernel replies on the comm with
+  `{ "version": 1, "formats": [1] }`: the versions of the data format it
+  can publish. The extension then knows the kernel will send the data.
+- A kernel without the target closes the comm, as the protocol asks for an
+  unknown target: the extension does nothing more, and the `error` output
+  shows as usual.
+- While at least one such comm is open, the kernel publishes the data with
+  each uncaught error. Closing the comm, or the frontend going away, ends
+  it.
+- An error in a cell run before the comm is open, right after a start or a
+  restart, shows as text: the extension shows the `error` output when no
+  data precedes it.
+
+The data is published to all frontends connected to the kernel: one with
+the extension, another without, in two windows, is harmless, as the one
+without shows nothing for the data.
+
+An R option overrides the comm, for notebooks run without a frontend
+(nbclient, papermill), whose saved outputs would then show the panel when
+opened with the extension, and for those who want the data never sent:
+
+```r
+options(xeusr.error_data = TRUE)  # always publish
+options(xeusr.error_data = FALSE) # never publish
+options(xeusr.error_data = NULL)  # default: when a comm asks for it
+```
 
 ## Data format, version 1
 
@@ -155,11 +197,13 @@ time of the error, with `parent` from `sys.parents()`.
   error. It adds the frames, from rlang's trace when the error has one, or
   from the call stack otherwise: #334's `backtrace_frames()` did this, and
   is in the history.
+- The runtime registers the `r-jupyter.errors` comm target, and counts its
+  open comms.
 - At the end of the cell, before the `error` output, the kernel publishes
-  the `display_data`.
-- A new capability, `error_data`, says that the kernel publishes it.
-- An option turns it off, for frontends that would show the data: to
-  decide whether it is on by default.
+  the `display_data`, when a comm is open or `xeusr.error_data` is `TRUE`,
+  and not when it is `FALSE`.
+- The comm is the handshake: no capability in `.xr.api.info()` is needed,
+  as R code does not use this.
 - Size: the payload is bounded (frames, message lines, call width).
 
 Nothing here is specific to xeus-r: another R kernel could publish the same
@@ -171,6 +215,9 @@ data.
   location needs the notebook (`INotebookTracker`).
 - It registers a renderer for `application/vnd.r-jupyter.error+json`, and
   the CSS that hides the following `error` output.
+- It opens the `r-jupyter.errors` comm for each R kernel of a notebook or
+  console, and again after a restart; turning the panel off in the
+  settings closes them.
 - Layout: the message on the left, the backtrace on the right; stacked
   when the output area is narrow.
 - The backtrace: the branch from the cell to the error, as rlang's
@@ -185,14 +232,12 @@ data.
 
 ## Open questions
 
-1. Is the data on by default in the kernel, or turned on by the extension
-   (for example through the kernel's capability and an option set over a
-   comm)? On by default is simplest; it costs one hidden output per error.
-2. Do VS Code and GitHub really show nothing for an unknown MIME type? To
-   check before the kernel side ships.
-3. Messages: plain lines only, or also cli's structure (bullets as
+1. What VS Code and GitHub show for an unknown MIME type, for notebooks
+   saved with the data (by the extension or `xeusr.error_data = TRUE`) and
+   opened there.
+2. Messages: plain lines only, or also cli's structure (bullets as
    `{ "type": "info", "text": ... }`) so the panel can style them?
-4. Should the panel also offer `rlang::last_trace()`'s full trace, or is the
+3. Should the panel also offer `rlang::last_trace()`'s full trace, or is the
    tree with folding enough?
 
 ## Milestones
@@ -200,7 +245,8 @@ data.
 1. This design, agreed.
 2. A sample of the data format (fixtures from real errors) and the
    renderer against them, with Jest tests; no kernel needed.
-3. The kernel side in xeus-r, behind the `error_data` capability.
+3. The kernel side in xeus-r: the comm target, the data and the option.
+   The extension opens the comm.
 4. Clickable locations (#335).
 5. Release on PyPI and conda-forge as `jupyterlab-r-errors`, npm
    `@r-jupyter/jupyterlab-errors`.
