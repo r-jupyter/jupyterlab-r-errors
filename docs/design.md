@@ -134,24 +134,34 @@ says everything for readers without the extension; this is for rendering.
   "conditions": [
     {
       "class": ["rlang_error", "error", "condition"],
-      "header": "Error in `outer()`:",
-      "message": "Outer failed.",
-      "bullets": [],
-      "footer": [],
-      "call": "outer()",
-      "location": { "cell": 12, "line": 3, "column": 1 }
+      "call": "outer(1)",
+      "location": { "cell": 12, "line": 3, "column": 1 },
+      "message": [
+        { "text": "Can't use " },
+        { "text": "x", "classes": ["arg"] },
+        { "text": " with " },
+        { "text": "mean", "classes": ["fn"] },
+        { "text": "." }
+      ],
+      "bullets": [
+        {
+          "type": "info",
+          "text": [
+            { "text": "It is " },
+            { "text": "numeric", "classes": ["cls"] },
+            { "text": "." }
+          ]
+        }
+      ],
+      "footer": []
     },
     {
-      "class": ["rlang_error", "error", "condition"],
-      "header": "Caused by error in `inner()`:",
-      "message": "Can't do it.",
-      "bullets": [
-        { "type": "info", "text": "Some info." },
-        { "type": "cross", "text": "`x` is a <character>." }
-      ],
-      "footer": [],
+      "class": ["simpleError", "error", "condition"],
       "call": "inner()",
-      "location": { "cell": 11, "line": 6, "column": 17 }
+      "location": null,
+      "message": [{ "text": "boom" }],
+      "bullets": [],
+      "footer": []
     }
   ],
   "frames": [
@@ -173,35 +183,43 @@ says everything for readers without the extension; this is for rendering.
   to the `error` output for others (it does not hide it).
 - `ename`, `evalue`: as in the `error` output, to pair the two.
 - `conditions`: the error and its chained parents, from the error raised
-  last to the cause. Each has:
-  - `header`: what precedes the message in R's console, `Error in f():`
-    or `Caused by error in g():`.
-  - `message`: the message's first line, as text without ANSI styles. cli's
-    inline markup stays in its plain form (`` `x` ``, `<character>`,
-    `mean()`).
-  - `bullets` and `footer`: the lines that follow, each with its type, as
-    rlang's and cli's bullets have them:
+  last to the cause. Each has its `class`, its `call` and its `location`,
+  and its text as its author wrote it, not as a console prints it: the
+  extension composes the lines a console shows, such as
+  `Error in outer(1):`, from these.
+  - `message`: the first element of the message.
+  - `bullets` and `footer`: the others, each with its `type` from its name
+    in R:
 
-    | R name | `type`    | console |
-    | ------ | --------- | ------- |
-    | `i`    | `info`    | ℹ       |
-    | `x`    | `cross`   | ✖       |
-    | `v`    | `tick`    | ✔       |
-    | `*`    | `bullet`  | •       |
-    | `!`    | `warning` | !       |
-    | `>`    | `arrow`   | →       |
-    | `" "`  | `indent`  |         |
-    | `""`   | `text`    |         |
+    | R name | `type`    |
+    | ------ | --------- |
+    | `i`    | `info`    |
+    | `x`    | `cross`   |
+    | `v`    | `tick`    |
+    | `*`    | `bullet`  |
+    | `!`    | `warning` |
+    | `>`    | `arrow`   |
+    | `" "`  | `indent`  |
+    | `""`   | `text`    |
 
-    The kernel takes them from the condition's `body` and `footer` when it
-    has them (`cli::cli_abort()`, and rlang errors of packages that use
-    cli's format). When rlang has already joined them into the message
-    (`rlang::abort()` with bullets, from code that does not), the kernel
-    splits the message into lines, and reads a line's type from its leading
-    symbol, in cli's Unicode or ASCII symbols. Other lines are `text`.
+  - Text is an array of spans: `{ "text": ... }`, with `classes` for cli's
+    inline markup, interpolated: `"{.arg x}"` is
+    `{ "text": "x", "classes": ["arg"] }`, and `{.val {x}}` one span per
+    value. For nested markup, cli gives the innermost class.
 
-  - Other conditions than rlang's: `message` is the first line,
-    `bullets` the other lines as `text`.
+  Where the text comes from:
+  - The error that ended the cell, raised by `cli::cli_abort()` or
+    `rlang::abort()`: from the arguments of that call, which the kernel's
+    error handler reads while the call is on the stack: the message's
+    names, and cli's markup interpolated in the environment of the call. The
+    kernel evaluates the arguments' expressions again, only when they have
+    no side effects (literals, variables, and `c()`, `paste()`, `paste0()`
+    and `sprintf()` of those); otherwise it falls back to the condition.
+  - Its chained parents were raised and caught before: what their
+    conditions hold. rlang errors in cli's format keep their bullets'
+    names, with cli's markup as text; others are their message, as text.
+  - Other errors, such as `stop()`'s: their message, as text.
+
 - `frames`: the calls from the cell to the error, in call order, as rlang's
   trace has them: `parent` is the index (1-based, 0 for the top) of the
   calling frame, so the renderer can draw the tree and collapse branches.
@@ -254,6 +272,11 @@ data.
   settings closes them.
 - Layout: the message on the left, the backtrace on the right; stacked
   when the output area is narrow.
+- Text: each condition's line, `Error in outer(1):` or
+  `Caused by error in inner():`, from its call and its place in the chain,
+  then its message, bullets and footer, with cli's classes styled as
+  JupyterLab styles code, values, paths and links: a `url` or `href` span is
+  a link.
 - The backtrace: the branch from the cell to the error, as rlang's
   `"branch"` shows it, with the frames of packages folded and expandable.
 - The full trace: a toggle shows all the frames as a tree, as
