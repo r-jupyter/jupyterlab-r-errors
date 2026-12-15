@@ -16,6 +16,9 @@ test('should emit an activation console message', async ({ page }) => {
   await page.goto();
 
   expect(
-    logs.filter(s => s === 'JupyterLab extension @r-jupyter/jupyterlab-errors is activated!')
+    logs.filter(
+      s =>
+        s === 'JupyterLab extension @r-jupyter/jupyterlab-errors is activated!'
+    )
   ).toHaveLength(1);
 });

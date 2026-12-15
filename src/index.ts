@@ -13,17 +13,28 @@ const plugin: JupyterFrontEndPlugin<void> = {
   description: 'JupyterLab extension to display R errors and their backtraces',
   autoStart: true,
   optional: [ISettingRegistry],
-  activate: (app: JupyterFrontEnd, settingRegistry: ISettingRegistry | null) => {
-    console.log('JupyterLab extension @r-jupyter/jupyterlab-errors is activated!');
+  activate: (
+    app: JupyterFrontEnd,
+    settingRegistry: ISettingRegistry | null
+  ) => {
+    console.log(
+      'JupyterLab extension @r-jupyter/jupyterlab-errors is activated!'
+    );
 
     if (settingRegistry) {
       settingRegistry
         .load(plugin.id)
         .then(settings => {
-          console.log('@r-jupyter/jupyterlab-errors settings loaded:', settings.composite);
+          console.log(
+            '@r-jupyter/jupyterlab-errors settings loaded:',
+            settings.composite
+          );
         })
         .catch(reason => {
-          console.error('Failed to load settings for @r-jupyter/jupyterlab-errors.', reason);
+          console.error(
+            'Failed to load settings for @r-jupyter/jupyterlab-errors.',
+            reason
+          );
         });
     }
   }
