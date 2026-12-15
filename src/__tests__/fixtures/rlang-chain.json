@@ -1,0 +1,135 @@
+{
+  "conditions": [
+    {
+      "bullets": [],
+      "call": "outer()",
+      "class": ["rlang_error", "error", "condition"],
+      "footer": [],
+      "location": {
+        "cell": 6,
+        "column": 1,
+        "line": 1
+      },
+      "message": [
+        {
+          "text": "Outer failed."
+        }
+      ]
+    },
+    {
+      "bullets": [
+        {
+          "text": [
+            {
+              "text": "Some `x` info."
+            }
+          ],
+          "type": "info"
+        },
+        {
+          "text": [
+            {
+              "text": "Bad."
+            }
+          ],
+          "type": "cross"
+        }
+      ],
+      "call": "inner()",
+      "class": ["rlang_error", "error", "condition"],
+      "footer": [],
+      "location": null,
+      "message": [
+        {
+          "text": "Can't do it."
+        }
+      ]
+    }
+  ],
+  "ename": "rlang_error",
+  "evalue": "Outer failed.\nCaused by error in `inner()`:\n! Can't do it.\nℹ Some `x` info.\n✖ Bad.",
+  "frames": [
+    {
+      "call": "outer()",
+      "error": true,
+      "location": {
+        "cell": 6,
+        "column": 1,
+        "line": 1
+      },
+      "namespace": null,
+      "parent": 0,
+      "scope": "global",
+      "visible": true
+    },
+    {
+      "call": "rlang::try_fetch(inner(), error = function(e) rlang::abort(\"Outer failed.\", ...))",
+      "error": false,
+      "location": {
+        "cell": 2,
+        "column": 10,
+        "line": 2
+      },
+      "namespace": "rlang",
+      "parent": 1,
+      "scope": "::",
+      "visible": true
+    },
+    {
+      "call": "tryCatch(withCallingHandlers(expr, condition = function(cnd) { ...))",
+      "error": false,
+      "location": null,
+      "namespace": "base",
+      "parent": 2,
+      "scope": "::",
+      "visible": true
+    },
+    {
+      "call": "tryCatchList(expr, classes, parentenv, handlers)",
+      "error": false,
+      "location": null,
+      "namespace": "base",
+      "parent": 3,
+      "scope": "local",
+      "visible": true
+    },
+    {
+      "call": "tryCatchOne(expr, names, parentenv, handlers[[1L]])",
+      "error": false,
+      "location": null,
+      "namespace": "base",
+      "parent": 4,
+      "scope": "local",
+      "visible": true
+    },
+    {
+      "call": "doTryCatch(return(expr), name, parentenv, handler)",
+      "error": false,
+      "location": null,
+      "namespace": "base",
+      "parent": 5,
+      "scope": "local",
+      "visible": true
+    },
+    {
+      "call": "withCallingHandlers(expr, condition = function(cnd) { ...)",
+      "error": false,
+      "location": null,
+      "namespace": "base",
+      "parent": 2,
+      "scope": "::",
+      "visible": true
+    },
+    {
+      "call": "inner()",
+      "error": true,
+      "location": null,
+      "namespace": null,
+      "parent": 1,
+      "scope": "global",
+      "visible": true
+    }
+  ],
+  "frames_omitted": 0,
+  "version": 1
+}

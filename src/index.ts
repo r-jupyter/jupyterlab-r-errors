@@ -2,41 +2,60 @@ import {
   JupyterFrontEnd,
   JupyterFrontEndPlugin
 } from '@jupyterlab/application';
+import { IConsoleTracker } from '@jupyterlab/console';
+import { INotebookTracker } from '@jupyterlab/notebook';
+import { IRenderMimeRegistry } from '@jupyterlab/rendermime';
+import { IRenderMime } from '@jupyterlab/rendermime-interfaces';
+import { Widget } from '@lumino/widgets';
 
-import { ISettingRegistry } from '@jupyterlab/settingregistry';
+import { watch } from './comm';
+import { isErrorData, MIME_TYPE } from './data';
+import { renderError } from './render';
 
 /**
- * Initialization data for the @r-jupyter/jupyterlab-errors extension.
+ * Renders application/vnd.r-jupyter.error+json. The CSS hides the error
+ * output that follows a rendered panel; data of a version this extension
+ * does not know renders nothing, and leaves the error output alone.
  */
+class RenderedRError extends Widget implements IRenderMime.IRenderer {
+  async renderModel(model: IRenderMime.IMimeModel): Promise<void> {
+    const data = model.data[MIME_TYPE];
+    this.node.replaceChildren();
+    if (isErrorData(data)) {
+      this.node.appendChild(renderError(data));
+    }
+  }
+}
+
+const rendererFactory: IRenderMime.IRendererFactory = {
+  safe: true,
+  mimeTypes: [MIME_TYPE],
+  defaultRank: 50,
+  createRenderer: () => new RenderedRError()
+};
+
 const plugin: JupyterFrontEndPlugin<void> = {
   id: '@r-jupyter/jupyterlab-errors:plugin',
   description: 'JupyterLab extension to display R errors and their backtraces',
   autoStart: true,
-  optional: [ISettingRegistry],
+  requires: [IRenderMimeRegistry],
+  optional: [INotebookTracker, IConsoleTracker],
   activate: (
     app: JupyterFrontEnd,
-    settingRegistry: ISettingRegistry | null
+    rendermime: IRenderMimeRegistry,
+    notebooks: INotebookTracker | null,
+    consoles: IConsoleTracker | null
   ) => {
     console.log(
       'JupyterLab extension @r-jupyter/jupyterlab-errors is activated!'
     );
 
-    if (settingRegistry) {
-      settingRegistry
-        .load(plugin.id)
-        .then(settings => {
-          console.log(
-            '@r-jupyter/jupyterlab-errors settings loaded:',
-            settings.composite
-          );
-        })
-        .catch(reason => {
-          console.error(
-            'Failed to load settings for @r-jupyter/jupyterlab-errors.',
-            reason
-          );
-        });
-    }
+    rendermime.addFactory(rendererFactory);
+
+    notebooks?.forEach(panel => watch(panel.sessionContext));
+    notebooks?.widgetAdded.connect((_, panel) => watch(panel.sessionContext));
+    consoles?.forEach(panel => watch(panel.sessionContext));
+    consoles?.widgetAdded.connect((_, panel) => watch(panel.sessionContext));
   }
 };
 

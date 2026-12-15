@@ -1,0 +1,115 @@
+{
+  "conditions": [
+    {
+      "bullets": [
+        {
+          "text": [
+            {
+              "classes": ["arg"],
+              "text": "x"
+            },
+            {
+              "text": " is "
+            },
+            {
+              "classes": ["cls"],
+              "text": "character"
+            },
+            {
+              "text": ": "
+            },
+            {
+              "classes": ["val"],
+              "text": "a"
+            },
+            {
+              "text": " and "
+            },
+            {
+              "classes": ["val"],
+              "text": "b"
+            },
+            {
+              "text": "."
+            }
+          ],
+          "type": "info"
+        },
+        {
+          "text": [
+            {
+              "text": "See "
+            },
+            {
+              "classes": ["url"],
+              "text": "https://cli.r-lib.org"
+            },
+            {
+              "text": "."
+            }
+          ],
+          "type": "warning"
+        }
+      ],
+      "call": "check_input(x)",
+      "class": ["rlang_error", "error", "condition"],
+      "footer": [],
+      "location": {
+        "cell": 3,
+        "column": 20,
+        "line": 9
+      },
+      "message": [
+        {
+          "text": "Can't use "
+        },
+        {
+          "classes": ["arg"],
+          "text": "x"
+        },
+        {
+          "text": " with "
+        },
+        {
+          "classes": ["fn"],
+          "text": "mean"
+        },
+        {
+          "text": "."
+        }
+      ]
+    }
+  ],
+  "ename": "rlang_error",
+  "evalue": "Can't use `x` with `mean()`.\nℹ `x` is <character>: \"a\" and \"b\".\n! See <https://cli.r-lib.org>.",
+  "frames": [
+    {
+      "call": "summarise_input(c(\"a\", \"b\"))",
+      "error": false,
+      "location": {
+        "cell": 7,
+        "column": 1,
+        "line": 1
+      },
+      "namespace": null,
+      "parent": 0,
+      "scope": "global",
+      "visible": true
+    },
+    {
+      "call": "check_input(x)",
+      "error": true,
+      "location": {
+        "cell": 3,
+        "column": 20,
+        "line": 9
+      },
+      "namespace": null,
+      "parent": 1,
+      "scope": "global",
+      "visible": true
+    }
+  ],
+  "frames_omitted": 0,
+  "version": 1
+}
