@@ -1,0 +1,16 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: v4.7.0
+_src_path: https://github.com/jupyterlab/extension-template.git
+advanced: false
+author_email: ''
+author_name: Romain François
+has_ai_rules: false
+has_binder: false
+has_settings: true
+kind: frontend
+labextension_name: '@r-jupyter/jupyterlab-errors'
+project_short_description: JupyterLab extension to display R errors and their backtraces
+python_name: jupyterlab_r_errors
+repository: https://github.com/r-jupyter/jupyterlab-r-errors
+test: true
+
