@@ -32,21 +32,31 @@
   font-size: inherit;
   background: none;
   padding: 0;
-  color: var(--jp-mirror-editor-variable-color, inherit);
 }
 
 /* cli's inline markup, as cli shows it in a console: the data keeps the
-   raw values, and the decorations are only drawn. */
-.jp-RErrors-text code,
-.jp-RErrors-bulletText code {
-  padding: 0 2px;
-  border-radius: 2px;
-  background: var(--jp-layout-color0);
+   raw values, and the decorations are only drawn. The panel is already
+   monospace: parts are told apart by colour, from the editor's theme. */
+.jp-RErrors-arg,
+.jp-RErrors-var,
+.jp-RErrors-field,
+.jp-RErrors-envvar {
+  color: var(--jp-mirror-editor-def-color);
+}
+
+.jp-RErrors-fn,
+.jp-RErrors-fun {
+  color: var(--jp-mirror-editor-builtin-color);
 }
 
 .jp-RErrors-fn::after,
 .jp-RErrors-fun::after {
   content: '()';
+}
+
+.jp-RErrors-cls,
+.jp-RErrors-type {
+  color: var(--jp-mirror-editor-keyword-color);
 }
 
 .jp-RErrors-cls::before {
@@ -58,7 +68,12 @@
 }
 
 .jp-RErrors-val {
-  color: var(--jp-mirror-editor-string-color, inherit);
+  color: var(--jp-mirror-editor-string-color);
+}
+
+.jp-RErrors a {
+  color: var(--jp-content-link-color);
+  text-decoration: underline;
 }
 
 .jp-RErrors-message {
