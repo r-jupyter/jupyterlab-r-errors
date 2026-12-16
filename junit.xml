@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="19" failures="0" errors="0" time="2.438">
+  <testsuite name="watch" errors="0" failures="0" skipped="0" timestamp="2026-12-16T13:36:46" time="1.453" tests="6">
+    <testcase classname="watch opens one comm with an R kernel, none with others" name="watch opens one comm with an R kernel, none with others" time="0.006">
+    </testcase>
+    <testcase classname="watch closes the comm when the view is closed, with the kernel running" name="watch closes the comm when the view is closed, with the kernel running" time="0.003">
+    </testcase>
+    <testcase classname="watch closes the comm with the old kernel when the view changes kernel" name="watch closes the comm with the old kernel when the view changes kernel" time="0.003">
+    </testcase>
+    <testcase classname="watch opens the comm again after a restart, once" name="watch opens the comm again after a restart, once" time="0.003">
+    </testcase>
+    <testcase classname="watch opens one comm when the kernel changes during a restart" name="watch opens one comm when the kernel changes during a restart" time="0.004">
+    </testcase>
+    <testcase classname="watch opens no comm for a kernel the view left before it answered" name="watch opens no comm for a kernel the view left before it answered" time="0.005">
+    </testcase>
+  </testsuite>
+  <testsuite name="isErrorData" errors="0" failures="0" skipped="0" timestamp="2026-12-16T13:36:46" time="1.699" tests="13">
+    <testcase classname="isErrorData accepts the versions this extension renders, only" name="isErrorData accepts the versions this extension renders, only" time="0.003">
+    </testcase>
+    <testcase classname="isErrorData refuses data that makes no readable panel" name="isErrorData refuses data that makes no readable panel" time="0">
+    </testcase>
+    <testcase classname="isErrorData accepts every fixture the kernel published" name="isErrorData accepts every fixture the kernel published" time="0.001">
+    </testcase>
+    <testcase classname="renderError shows a base error as a console does, with its backtrace" name="renderError shows a base error as a console does, with its backtrace" time="0.013">
+    </testcase>
+    <testcase classname="renderError keeps cli&apos;s markup as elements, and its bullets&apos; types" name="renderError keeps cli&apos;s markup as elements, and its bullets&apos; types" time="0.008">
+    </testcase>
+    <testcase classname="renderError shows a chain with each error under its own header" name="renderError shows a chain with each error under its own header" time="0.001">
+    </testcase>
+    <testcase classname="renderError shows the branch, and all the frames on demand" name="renderError shows the branch, and all the frames on demand" time="0.027">
+    </testcase>
+    <testcase classname="renderError leaves the backtrace out when there are no frames" name="renderError leaves the backtrace out when there are no frames" time="0">
+    </testcase>
+    <testcase classname="branch follows the parents from the error to the top" name="branch follows the parents from the error to the top" time="0">
+    </testcase>
+    <testcase classname="branch keeps the generic that dispatched, an earlier sibling" name="branch keeps the generic that dispatched, an earlier sibling" time="0">
+    </testcase>
+    <testcase classname="callName names the function, as rlang does in headers" name="callName names the function, as rlang does in headers" time="0">
+    </testcase>
+    <testcase classname="labels names package functions as rlang does" name="labels names package functions as rlang does" time="0">
+    </testcase>
+    <testcase classname="labels locates code in a cell or a file" name="labels locates code in a cell or a file" time="0">
+    </testcase>
+  </testsuite>
+</testsuites>
