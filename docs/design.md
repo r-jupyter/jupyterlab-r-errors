@@ -107,6 +107,13 @@ kernel can implement it.
   restart, shows as text: the extension shows the `error` output when no
   data precedes it.
 
+The extension also announces the capability `r-jupyter.errors`, with the
+versions of the data format it renders as its protocols, through
+[jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
+when it is installed. It is not part of the handshake, which the comm alone
+is: it lets R code, such as `jupyter::jupyter_sitrep()`, tell that errors
+show as panels.
+
 The data is published to all frontends connected to the kernel: one with
 the extension, another without, in two windows, is harmless, as the one
 without shows nothing for the data.

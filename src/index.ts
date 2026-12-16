@@ -8,8 +8,9 @@ import { IRenderMimeRegistry } from '@jupyterlab/rendermime';
 import { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import { Widget } from '@lumino/widgets';
 
+import { announceCapability } from './capabilities';
 import { watch } from './comm';
-import { isErrorData, MIME_TYPE } from './data';
+import { COMM_TARGET, FORMATS, isErrorData, MIME_TYPE } from './data';
 import { renderError } from './render';
 
 /**
@@ -51,6 +52,10 @@ const plugin: JupyterFrontEndPlugin<void> = {
     );
 
     rendermime.addFactory(rendererFactory);
+
+    // R code, such as the jupyter package, can tell that errors show as
+    // panels. The comm stays the handshake with the kernel.
+    announceCapability(app, COMM_TARGET, FORMATS);
 
     notebooks?.forEach(panel => watch(panel.sessionContext));
     notebooks?.widgetAdded.connect((_, panel) => watch(panel.sessionContext));
