@@ -54,6 +54,17 @@
   content: '()';
 }
 
+/* Code has no colour of its own: without backticks, "`::`:" would read as
+   R's ":::". */
+.jp-RErrors-code::before,
+.jp-RErrors-code::after,
+.jp-RErrors-run::before,
+.jp-RErrors-run::after,
+.jp-RErrors-topic::before,
+.jp-RErrors-topic::after {
+  content: '`';
+}
+
 .jp-RErrors-cls,
 .jp-RErrors-type {
   color: var(--jp-mirror-editor-keyword-color);
