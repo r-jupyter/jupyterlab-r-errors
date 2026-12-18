@@ -243,6 +243,13 @@ says everything for readers without the extension; this is for rendering.
   - or `file`: a path, for sourced files;
   - `line`, `column`: 1-based.
 
+  A parse error, for code R cannot parse, has no call: its `location` is
+  where R's parser reports the error, in the cell, the token it did not
+  expect or where an unterminated string starts. An unexpected end of
+  input is located just after the end of the code (R reports column 0 of
+  the line after the last one). It is `null` when R's message gives no
+  line or column (jupyter-xeus/xeus-r#366).
+
   The extension finds the cell by its execution count in the notebook.
   Cell ids would be more robust, but xeus does not give the kernel the
   request's metadata, where JupyterLab sends the cell id.
