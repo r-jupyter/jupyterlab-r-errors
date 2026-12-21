@@ -4,7 +4,7 @@
 
 > [!NOTE]
 > Not released yet. It needs the next release of the
-> [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel, 0.12.0, which is
+> [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel, 1.0.0, which is
 > not out yet either.
 
 A JupyterLab extension that shows R errors as panels rather than console text:
