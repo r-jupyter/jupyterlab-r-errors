@@ -311,7 +311,7 @@ data.
 
 ## Scope of the first release
 
-The first release follows xeus-r 0.12.0 closely, and does little:
+The first release follows xeus-r 1.0.0 closely, and does little:
 
 - The comm, the renderer, and hiding the `error` output.
 - The message with its bullets on the left, the branch of the backtrace on
@@ -330,7 +330,7 @@ ignores fields it does not know.
 ## Milestones
 
 1. This design, agreed.
-2. The kernel side in xeus-r, before 0.12.0: the comm target, the data and
+2. The kernel side in xeus-r, before 1.0.0: the comm target, the data and
    the option.
 3. The extension's first release, against sample data and then the kernel.
 4. Later: clickable locations, settings, conda-forge.
