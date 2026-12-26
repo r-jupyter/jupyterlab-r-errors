@@ -53,22 +53,14 @@ just before the `error` output, when the extension asks for it (see
   reopened. The renderer is declared safe (it builds DOM from data, never
   injects HTML), so it renders in untrusted notebooks too.
 
-Hiding the `error` output: JupyterLab sets `data-mime-type` on rendered
-outputs, so CSS can do it:
-
-```css
-.jp-OutputArea-child:has(
-    [data-mime-type='application/vnd.r-jupyter.error+json']
-  )
-  + .jp-OutputArea-child:has(
-    [data-mime-type='application/vnd.jupyter.stderr']
-  ) {
-  display: none;
-}
-```
-
-To prototype first: if it proves fragile (outputs between the two, other
-frontends' DOM), a plugin can do the same on the output area's model.
+Hiding the `error` output: the panel looks at the output that follows it in
+the output area's model, and hides it when it is an `error` output with the
+`ename` and the `evalue` of the panel's data, which the kernel makes the same.
+Anything else that follows stays: `jupyter.errors::show_error()` shows the
+panel of an error that code caught, and what the code does next, such as a
+message, a warning or another error, comes right after it. CSS alone can't
+tell them apart: JupyterLab renders `error` outputs and what goes to stderr
+with the same MIME type.
 
 Alternatives considered:
 

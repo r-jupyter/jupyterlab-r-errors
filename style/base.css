@@ -6,12 +6,8 @@
     https://jupyterlab.readthedocs.io/en/stable/developer/css.html
 */
 
-/* The kernel publishes the error's data just before its error output: the
-   panel replaces the error's text. */
-.jp-OutputArea-child:has(.jp-RErrors)
-  + .jp-OutputArea-child:has(
-    [data-mime-type='application/vnd.jupyter.stderr']
-  ) {
+/* The error output that a panel replaces: see src/replace.ts. */
+.jp-RErrors-replaced {
   display: none;
 }
 

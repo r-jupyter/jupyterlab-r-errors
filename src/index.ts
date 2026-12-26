@@ -7,26 +7,62 @@ import { IConsoleTracker } from '@jupyterlab/console';
 import { INotebookTracker } from '@jupyterlab/notebook';
 import { IRenderMimeRegistry } from '@jupyterlab/rendermime';
 import { IRenderMime } from '@jupyterlab/rendermime-interfaces';
+import type { IDisposable } from '@lumino/disposable';
+import type { Message } from '@lumino/messaging';
 import { Widget } from '@lumino/widgets';
 
 import { CapabilityAnnouncer } from './capabilities';
 import { watch } from './comm';
 import { COMM_TARGET, FORMATS, isErrorData, MIME_TYPE } from './data';
+import type { IErrorData } from './data';
 import { renderError } from './render';
+import { replaceErrorOutput } from './replace';
 
 /**
- * Renders application/vnd.r-jupyter.error+json. The CSS hides the error
- * output that follows a rendered panel; data of a version this extension
- * does not know renders nothing, and leaves the error output alone.
+ * Renders application/vnd.r-jupyter.error+json, in place of the error output
+ * that follows it. Data of a version this extension does not know renders
+ * nothing, and leaves the error output alone.
  */
 class RenderedRError extends Widget implements IRenderMime.IRenderer {
   async renderModel(model: IRenderMime.IMimeModel): Promise<void> {
     const data = model.data[MIME_TYPE];
     this.node.replaceChildren();
+    this._data = null;
     if (isErrorData(data)) {
       this.node.appendChild(renderError(data));
+      this._data = data;
     }
+    this._replace();
   }
+
+  dispose(): void {
+    this._replaced?.dispose();
+    this._replaced = null;
+    super.dispose();
+  }
+
+  protected onAfterAttach(msg: Message): void {
+    super.onAfterAttach(msg);
+    this._replace();
+  }
+
+  protected onBeforeDetach(msg: Message): void {
+    this._replaced?.dispose();
+    this._replaced = null;
+    super.onBeforeDetach(msg);
+  }
+
+  /** Once rendered and in an output area, whichever comes last. */
+  private _replace(): void {
+    this._replaced?.dispose();
+    this._replaced =
+      this._data !== null && this.isAttached
+        ? replaceErrorOutput(this, this._data)
+        : null;
+  }
+
+  private _data: IErrorData | null = null;
+  private _replaced: IDisposable | null = null;
 }
 
 const rendererFactory: IRenderMime.IRendererFactory = {
