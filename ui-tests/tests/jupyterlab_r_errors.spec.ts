@@ -22,3 +22,24 @@ test('should emit an activation console message', async ({ page }) => {
     )
   ).toHaveLength(1);
 });
+
+test('tells the kernel of a notebook opened later that it shows errors', async ({
+  page
+}) => {
+  const announced: string[] = [];
+  page.on('websocket', socket => {
+    socket.on('framesent', ({ payload }) => {
+      const message = payload.toString();
+      if (
+        message.includes('"r-jupyter.frontend-capabilities"') &&
+        message.includes('"r-jupyter.errors"')
+      ) {
+        announced.push(message);
+      }
+    });
+  });
+
+  await page.goto();
+  await page.notebook.createNew('errors.ipynb');
+  await expect.poll(() => announced.length).toBe(1);
+});

@@ -65,9 +65,9 @@ const plugin: JupyterFrontEndPlugin<void> = {
     };
 
     notebooks?.forEach(panel => follow(panel.sessionContext));
-    notebooks?.widgetAdded.connect((_, panel) => watch(panel.sessionContext));
+    notebooks?.widgetAdded.connect((_, panel) => follow(panel.sessionContext));
     consoles?.forEach(panel => follow(panel.sessionContext));
-    consoles?.widgetAdded.connect((_, panel) => watch(panel.sessionContext));
+    consoles?.widgetAdded.connect((_, panel) => follow(panel.sessionContext));
   }
 };
 
