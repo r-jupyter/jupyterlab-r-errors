@@ -5,6 +5,15 @@
 
 export const MIME_TYPE = 'application/vnd.r-jupyter.error+json';
 
+/**
+ * Whether a panel comes without an error output, as its metadata say: that of
+ * an error that code caught, or asked to see again.
+ */
+export function isStandalone(metadata: unknown): boolean {
+  const fields = isObject(metadata) ? metadata[MIME_TYPE] : undefined;
+  return isObject(fields) && fields.standalone === true;
+}
+
 export const COMM_TARGET = 'r-jupyter.errors';
 
 /** The versions of the data format this extension renders. */

@@ -13,8 +13,7 @@ import {
   ISpan
 } from './data';
 
-/** The class of the panel's root, which the CSS that hides the error
- * output that follows it looks for. */
+/** The class of the panel's root. */
 export const PANEL_CLASS = 'jp-RErrors';
 
 const SYMBOLS: Record<BulletType, string> = {
