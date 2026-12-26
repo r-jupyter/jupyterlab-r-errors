@@ -48,10 +48,9 @@ The design is in [#1](https://github.com/r-jupyter/jupyterlab-r-errors/pull/1).
 - JupyterLab >= 4.0.0
 - The xeus-r kernel, 1.0.0 or later. Older kernels send no structure, and
   their errors show as text.
-- Optionally,
-  [jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities),
-  through which the extension tells kernels that it is installed, so that
-  R's `jupyter::jupyter_sitrep()` can report it.
+
+The extension tells kernels that it is installed, so that R's
+`jupyter::jupyter_sitrep()` can report it.
 
 ## Install
 

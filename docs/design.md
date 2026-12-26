@@ -108,9 +108,8 @@ kernel can implement it.
   data precedes it.
 
 The extension also announces the capability `r-jupyter.errors`, with the
-versions of the data format it renders as its protocols, through
-[jupyterlab-frontend-capabilities](https://github.com/r-jupyter/jupyterlab-frontend-capabilities)
-when it is installed. It is not part of the handshake, which the comm alone
+versions of the data format it renders as its protocols, by the
+[frontend capabilities protocol](https://github.com/r-jupyter/hera/blob/main/PROTOCOL.md). It is not part of the handshake, which the comm alone
 is: it lets R code, such as `jupyter::jupyter_sitrep()`, tell that errors
 show as panels.
 

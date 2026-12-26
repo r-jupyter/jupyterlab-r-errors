@@ -2,13 +2,14 @@ import {
   JupyterFrontEnd,
   JupyterFrontEndPlugin
 } from '@jupyterlab/application';
+import type { ISessionContext } from '@jupyterlab/apputils';
 import { IConsoleTracker } from '@jupyterlab/console';
 import { INotebookTracker } from '@jupyterlab/notebook';
 import { IRenderMimeRegistry } from '@jupyterlab/rendermime';
 import { IRenderMime } from '@jupyterlab/rendermime-interfaces';
 import { Widget } from '@lumino/widgets';
 
-import { announceCapability } from './capabilities';
+import { CapabilityAnnouncer } from './capabilities';
 import { watch } from './comm';
 import { COMM_TARGET, FORMATS, isErrorData, MIME_TYPE } from './data';
 import { renderError } from './render';
@@ -55,11 +56,17 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     // R code, such as the jupyter package, can tell that errors show as
     // panels. The comm stays the handshake with the kernel.
-    announceCapability(app, COMM_TARGET, FORMATS);
+    const announcer = new CapabilityAnnouncer({
+      [COMM_TARGET]: { protocols: FORMATS }
+    });
+    const follow = (sessionContext: ISessionContext) => {
+      watch(sessionContext);
+      announcer.watch(sessionContext);
+    };
 
-    notebooks?.forEach(panel => watch(panel.sessionContext));
+    notebooks?.forEach(panel => follow(panel.sessionContext));
     notebooks?.widgetAdded.connect((_, panel) => watch(panel.sessionContext));
-    consoles?.forEach(panel => watch(panel.sessionContext));
+    consoles?.forEach(panel => follow(panel.sessionContext));
     consoles?.widgetAdded.connect((_, panel) => watch(panel.sessionContext));
   }
 };
