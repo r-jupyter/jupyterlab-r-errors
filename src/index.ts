@@ -21,13 +21,24 @@ import {
   MIME_TYPE
 } from './data';
 import type { IErrorData } from './data';
-import { renderError } from './render';
+import { renderError, renderPlainText } from './render';
 import { replaceErrorOutput } from './replace';
+
+/** The panel of an error, or null when it can't be drawn. */
+function drawPanel(data: IErrorData): HTMLElement | null {
+  try {
+    return renderError(data);
+  } catch (reason) {
+    console.warn(`${MIME_TYPE}: could not draw the panel`, reason);
+    return null;
+  }
+}
 
 /**
  * Renders application/vnd.r-jupyter.error+json, in place of the error output
- * that follows it. Data of a version this extension does not know renders
- * nothing, and leaves the error output alone.
+ * that follows it. Data that this extension can't draw, as those of a version
+ * it does not know, leave the error output alone, and show as the text that
+ * comes with them, if any.
  */
 class RenderedRError extends Widget implements IRenderMime.IRenderer {
   async renderModel(model: IRenderMime.IMimeModel): Promise<void> {
@@ -36,10 +47,17 @@ class RenderedRError extends Widget implements IRenderMime.IRenderer {
     this._data = null;
     this._replace();
     this.node.replaceChildren();
-    if (isErrorData(data)) {
-      this.node.appendChild(renderError(data));
+    const panel = isErrorData(data) ? drawPanel(data) : null;
+    if (isErrorData(data) && panel !== null) {
+      this.node.appendChild(panel);
       this._data = isStandalone(model.metadata) ? null : data;
       this._replace();
+      return;
+    }
+    // The kernel's own data have no text: the error output has it.
+    const text = model.data['text/plain'];
+    if (typeof text === 'string' && text !== '') {
+      this.node.appendChild(renderPlainText(text));
     }
   }
 

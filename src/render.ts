@@ -313,6 +313,11 @@ function renderBacktrace(data: IErrorData): HTMLElement {
   return node;
 }
 
+/** An error as text, when its panel can't be drawn. */
+export function renderPlainText(text: string): HTMLElement {
+  return element('pre', 'jp-RErrors-plainText', text);
+}
+
 /** The panel of an R error. */
 export function renderError(data: IErrorData): HTMLElement {
   const node = element('div', PANEL_CLASS);

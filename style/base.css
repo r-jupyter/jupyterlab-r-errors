@@ -11,6 +11,18 @@
   display: none;
 }
 
+/* The text of an error whose panel can't be drawn. */
+.jp-RErrors-plainText {
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--jp-rendermime-error-background);
+  color: var(--jp-content-font-color1);
+  font-family: var(--jp-code-font-family);
+  font-size: var(--jp-code-font-size);
+  line-height: var(--jp-code-line-height);
+  white-space: pre-wrap;
+}
+
 .jp-RErrors {
   display: flex;
   flex-wrap: wrap;

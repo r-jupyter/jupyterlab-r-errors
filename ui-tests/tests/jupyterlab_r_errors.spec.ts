@@ -55,13 +55,16 @@ const PYTHON_SETUP = `
 import sys
 from IPython.display import display
 
-def panel(ename, evalue, **metadata):
+def panel(ename, evalue, version=1, **metadata):
     condition = {"class": [], "call": None, "location": None,
                  "message": [{"text": evalue}], "bullets": [], "footer": []}
-    display({"application/vnd.r-jupyter.error+json": {
-        "version": 1, "ename": ename, "evalue": evalue,
+    data = {"application/vnd.r-jupyter.error+json": {
+        "version": version, "ename": ename, "evalue": evalue,
         "conditions": [condition], "frames": [], "frames_omitted": 0,
-    }}, metadata={"application/vnd.r-jupyter.error+json": metadata}, raw=True)
+    }}
+    if metadata.get("standalone"):
+        data["text/plain"] = "Error as text: " + evalue
+    display(data, metadata={"application/vnd.r-jupyter.error+json": metadata}, raw=True)
 `;
 
 /** Cells, by what they do, and the text of the outputs they should show. */
@@ -79,11 +82,13 @@ const CELLS =
       }
     : {
         setup: PYTHON_SETUP,
-        message: 'panel("E", "caught")\nprint("after", file=sys.stderr)',
+        message:
+          'panel("E", "caught", standalone=True)\nprint("after", file=sys.stderr)',
         uncaught:
           'panel("ValueError", "uncaught")\nraise ValueError("uncaught")',
-        both: 'panel("E", "caught")\npanel("ValueError", "uncaught")\nraise ValueError("uncaught")',
-        another: 'panel("E", "caught")\nraise ValueError("another")',
+        both: 'panel("E", "caught", standalone=True)\npanel("ValueError", "uncaught")\nraise ValueError("uncaught")',
+        another:
+          'panel("E", "caught", standalone=True)\nraise ValueError("another")',
         same: 'panel("ValueError", "twice", standalone=True)\nraise ValueError("twice")'
       };
 
@@ -163,6 +168,19 @@ test('a panel hides the text of its error, and nothing else', async ({
   }, names.indexOf('uncaught'));
   await expect(outputs('uncaught').last()).toHaveText(/uncaught/);
   await expect(page.locator('.jp-RErrors-replaced')).toHaveCount(1);
+
+  // Nor one of a later version: the panel of a caught error shows its text.
+  await page.evaluate(index => {
+    const mime = 'application/vnd.r-jupyter.error+json';
+    const { widgets } = (window as any).jupyterapp.shell.currentWidget.content;
+    const { outputs } = widgets[index].model;
+    const output = JSON.parse(JSON.stringify(outputs.get(0).toJSON()));
+    output.data[mime].version = 99;
+    outputs.set(0, output);
+  }, names.indexOf('same'));
+  await expect(
+    outputs('same').first().locator('.jp-RErrors-plainText')
+  ).toHaveText(/Error[^]*twice/);
 
   // The error's text goes with its outputs.
   await page.notebook.selectCells(names.indexOf('uncaught'));

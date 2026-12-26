@@ -69,6 +69,10 @@ say that nothing after it is to be hidden:
 }
 ```
 
+As it has no `error` output, it carries its text as `text/plain`, which the
+extension shows when it can't draw the panel: when the data are of a later
+version, for example.
+
 CSS alone can't
 tell them apart: JupyterLab renders `error` outputs and what goes to stderr
 with the same MIME type.
