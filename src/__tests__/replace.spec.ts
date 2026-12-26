@@ -1,4 +1,5 @@
 import type { IErrorData } from '../data';
+import { isStandalone, MIME_TYPE } from '../data';
 import { isErrorOutput } from '../replace';
 
 const data = { ename: 'simpleError', evalue: 'oops' } as IErrorData;
@@ -25,5 +26,15 @@ describe('isErrorOutput', () => {
     const stream = { name: 'stderr', text: 'oops' };
     expect(isErrorOutput(data, output('stream', stream))).toBe(false);
     expect(isErrorOutput(data, undefined)).toBe(false);
+  });
+});
+
+describe('isStandalone', () => {
+  it('reads the metadata of the panel', () => {
+    expect(isStandalone({ [MIME_TYPE]: { standalone: true } })).toBe(true);
+    expect(isStandalone({ [MIME_TYPE]: {} })).toBe(false);
+    expect(isStandalone({ standalone: true })).toBe(false);
+    expect(isStandalone({})).toBe(false);
+    expect(isStandalone(undefined)).toBe(false);
   });
 });

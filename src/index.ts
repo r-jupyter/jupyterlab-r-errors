@@ -13,7 +13,13 @@ import { Widget } from '@lumino/widgets';
 
 import { CapabilityAnnouncer } from './capabilities';
 import { watch } from './comm';
-import { COMM_TARGET, FORMATS, isErrorData, MIME_TYPE } from './data';
+import {
+  COMM_TARGET,
+  FORMATS,
+  isErrorData,
+  isStandalone,
+  MIME_TYPE
+} from './data';
 import type { IErrorData } from './data';
 import { renderError } from './render';
 import { replaceErrorOutput } from './replace';
@@ -26,13 +32,15 @@ import { replaceErrorOutput } from './replace';
 class RenderedRError extends Widget implements IRenderMime.IRenderer {
   async renderModel(model: IRenderMime.IMimeModel): Promise<void> {
     const data = model.data[MIME_TYPE];
-    this.node.replaceChildren();
+    // The error's text shows until there is a panel to replace it.
     this._data = null;
+    this._replace();
+    this.node.replaceChildren();
     if (isErrorData(data)) {
       this.node.appendChild(renderError(data));
-      this._data = data;
+      this._data = isStandalone(model.metadata) ? null : data;
+      this._replace();
     }
-    this._replace();
   }
 
   dispose(): void {
@@ -61,6 +69,7 @@ class RenderedRError extends Widget implements IRenderMime.IRenderer {
         : null;
   }
 
+  /** The error whose text the panel replaces. */
   private _data: IErrorData | null = null;
   private _replaced: IDisposable | null = null;
 }

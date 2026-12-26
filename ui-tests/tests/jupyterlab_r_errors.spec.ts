@@ -55,13 +55,13 @@ const PYTHON_SETUP = `
 import sys
 from IPython.display import display
 
-def panel(ename, evalue):
+def panel(ename, evalue, **metadata):
     condition = {"class": [], "call": None, "location": None,
                  "message": [{"text": evalue}], "bullets": [], "footer": []}
     display({"application/vnd.r-jupyter.error+json": {
         "version": 1, "ename": ename, "evalue": evalue,
         "conditions": [condition], "frames": [], "frames_omitted": 0,
-    }}, raw=True)
+    }}, metadata={"application/vnd.r-jupyter.error+json": metadata}, raw=True)
 `;
 
 /** Cells, by what they do, and the text of the outputs they should show. */
@@ -74,7 +74,8 @@ const CELLS =
         uncaught: 'stop("uncaught")',
         both: 'tryCatch(stop("caught"), error = show_error)\nstop("uncaught")',
         another:
-          'options(xeusr.error_data = FALSE)\ntryCatch(stop("caught"), error = show_error)\nstop("another")'
+          'options(xeusr.error_data = FALSE)\ntryCatch(stop("caught"), error = show_error)\nstop("another")',
+        same: 'tryCatch(stop("twice"), error = show_error)\nstop("twice")'
       }
     : {
         setup: PYTHON_SETUP,
@@ -82,14 +83,16 @@ const CELLS =
         uncaught:
           'panel("ValueError", "uncaught")\nraise ValueError("uncaught")',
         both: 'panel("E", "caught")\npanel("ValueError", "uncaught")\nraise ValueError("uncaught")',
-        another: 'panel("E", "caught")\nraise ValueError("another")'
+        another: 'panel("E", "caught")\nraise ValueError("another")',
+        same: 'panel("ValueError", "twice", standalone=True)\nraise ValueError("twice")'
       };
 
 const SHOWN: Record<string, RegExp[]> = {
   message: [/caught/, /^\s*after\s*$/],
   uncaught: [/uncaught/],
   both: [/caught/, /uncaught/],
-  another: [/caught/, /another/]
+  another: [/caught/, /another/],
+  same: [/twice/, /twice/]
 };
 
 test('a panel hides the text of its error, and nothing else', async ({
@@ -148,6 +151,18 @@ test('a panel hides the text of its error, and nothing else', async ({
   await page.notebook.openByPath(path);
   await page.notebook.activate('panels.ipynb');
   await check();
+
+  // A panel that can't be drawn gives the error's text back.
+  await page.evaluate(index => {
+    const mime = 'application/vnd.r-jupyter.error+json';
+    const { widgets } = (window as any).jupyterapp.shell.currentWidget.content;
+    const { outputs } = widgets[index].model;
+    const output = JSON.parse(JSON.stringify(outputs.get(0).toJSON()));
+    output.data[mime].conditions[0].message[0].classes = ['not a class'];
+    outputs.set(0, output);
+  }, names.indexOf('uncaught'));
+  await expect(outputs('uncaught').last()).toHaveText(/uncaught/);
+  await expect(page.locator('.jp-RErrors-replaced')).toHaveCount(1);
 
   // The error's text goes with its outputs.
   await page.notebook.selectCells(names.indexOf('uncaught'));

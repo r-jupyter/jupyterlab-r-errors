@@ -56,9 +56,20 @@ just before the `error` output, when the extension asks for it (see
 Hiding the `error` output: the panel looks at the output that follows it in
 the output area's model, and hides it when it is an `error` output with the
 `ename` and the `evalue` of the panel's data, which the kernel makes the same.
-Anything else that follows stays: `jupyter.errors::show_error()` shows the
-panel of an error that code caught, and what the code does next, such as a
-message, a warning or another error, comes right after it. CSS alone can't
+Anything else that follows stays, such as a message.
+
+A panel can also come without an `error` output: `jupyter.errors::show_error()`
+shows an error that code caught, and what the code does next comes right after
+it, maybe another error with the same message. The metadata of such an output
+say that nothing after it is to be hidden:
+
+```json
+"metadata": {
+  "application/vnd.r-jupyter.error+json": { "standalone": true }
+}
+```
+
+CSS alone can't
 tell them apart: JupyterLab renders `error` outputs and what goes to stderr
 with the same MIME type.
 

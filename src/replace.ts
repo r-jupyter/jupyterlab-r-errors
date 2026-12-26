@@ -12,8 +12,10 @@ export const REPLACED_CLASS = 'jp-RErrors-replaced';
 /**
  * Whether an output is the text of the error that `data` describes. The
  * kernel gives both the same name and message. Anything else that follows a
- * panel is kept: messages, warnings, or another error, which can follow the
- * panel of an error that code caught and showed.
+ * panel is kept, such as messages and warnings.
+ *
+ * Panels that come without an error output say so, and don't get here: the
+ * error that follows one can have the same name and message.
  */
 export function isErrorOutput(
   data: IErrorData,
