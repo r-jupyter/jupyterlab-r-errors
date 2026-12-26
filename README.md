@@ -2,13 +2,11 @@
 
 [![Github Actions Status](https://github.com/r-jupyter/jupyterlab-r-errors/workflows/Build/badge.svg)](https://github.com/r-jupyter/jupyterlab-r-errors/actions/workflows/build.yml)
 
-> [!NOTE]
-> Not released yet. It needs the next release of the
-> [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel, 1.0.0, which is
-> not out yet either.
-
-A JupyterLab extension that shows R errors as panels rather than console text:
-the message on the left, the backtrace on the right.
+A JupyterLab extension that shows the errors of the
+[xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel as panels rather than
+console text: the message on the left, the backtrace on the right.
+[Errors as panels](https://paon.science/jupyter.errors/articles/errors.html)
+says how to read them.
 
 ![An error from cli and a chained error from dplyr, each shown as a panel: the message on the left, with cli's markup in colour, and the backtrace on the right](docs/images/with-extension.png)
 
@@ -35,13 +33,19 @@ When the extension is installed, xeus-r sends the structure of each error
 along with it, as `application/vnd.r-jupyter.error+json`. The extension shows
 that structure as a panel and hides the text error that follows it.
 
-- **Without the extension:** the kernel sends nothing more. Other frontends,
-  such as nbconvert, VS Code or GitHub, show the text error as before.
+- **Without the extension:** the kernel sends nothing more, and errors show as
+  text.
 - **Saved notebooks:** the structure is saved with the outputs, so the panels
-  come back when the notebook is opened again.
+  come back when the notebook is opened again. Where there is no extension,
+  such as on GitHub, in Notebook 7 or with nbconvert, the notebook shows the
+  text error. So does VS Code, with a notice above it that it has no renderer for
+  the structure ([#2](https://github.com/r-jupyter/jupyterlab-r-errors/issues/2)).
 - **Turning it off:** in R, `options(xeusr.error_data = FALSE)`.
 
-The design is in [#1](https://github.com/r-jupyter/jupyterlab-r-errors/pull/1).
+The R package [jupyter.errors](https://paon.science/jupyter.errors/) shows the
+last error again, as a panel, with `last_error()`. The extension doesn't need it.
+
+The design is in [docs/design.md](docs/design.md).
 
 ## Requirements
 
@@ -54,14 +58,20 @@ The extension tells kernels that it is installed, so that R's
 
 ## Install
 
-Once it is released:
+From conda-forge, which brings the kernel with it. With
+[Pixi](https://pixi.sh), in a project that uses conda-forge:
 
 ```bash
-pip install jupyterlab-r-errors
+pixi add jupyterlab jupyterlab-r-errors
 ```
 
-Until then, see the [Contributing Guide](CONTRIBUTING.md) to install it from
-source.
+or with conda or mamba:
+
+```bash
+conda install -c conda-forge jupyterlab jupyterlab-r-errors
+```
+
+See the [Contributing Guide](CONTRIBUTING.md) to install it from source.
 
 ## Contributing
 

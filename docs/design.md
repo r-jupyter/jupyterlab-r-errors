@@ -43,8 +43,9 @@ just before the `error` output, when the extension asks for it (see
 
 - Without the extension, JupyterLab finds no renderer for the MIME type and
   shows nothing for it (`OutputArea.createRenderedMimetype` returns `null`):
-  the notebook looks as it does today. Other frontends to check: Notebook 7
-  (same code), VS Code, nbconvert/nbviewer, GitHub.
+  the notebook looks as it does today. So do Notebook 7 (same code), nbconvert,
+  nbviewer and GitHub. VS Code shows the text error, below a notice that it found
+  no renderer for the MIME type (r-jupyter/jupyterlab-r-errors#2).
 - With the extension, the `display_data` renders the panel, and the `error`
   output that follows it is hidden. Both outputs are kept in the notebook,
   so tools that look for `error` outputs (nbclient, nbval, papermill) see no
@@ -312,8 +313,9 @@ data.
 
 ## Open questions
 
-- What VS Code, GitHub and nbconvert show for the data in saved notebooks:
-  r-jupyter/jupyterlab-r-errors#2.
+- VS Code's notice, for saved notebooks: an empty `text/plain` next to the data,
+  from the kernel, would leave a blank line instead
+  (r-jupyter/jupyterlab-r-errors#2).
 
 ## Scope of the first release
 
@@ -324,10 +326,10 @@ The first release follows xeus-r 1.0.0 closely, and does little:
   the right, stacked when narrow; a toggle for the full trace.
 - Locations shown as text, `In [12], line 3`.
 - Jest tests on sample data from real errors.
-- Released on PyPI. npm and conda-forge later.
+- Released on conda-forge. Not on PyPI or npm for now.
 
 Later: clickable locations (jupyter-xeus/xeus-r#335), folding package
-frames, settings, UI tests, conda-forge.
+frames, settings.
 
 The data format is the part to get right first: the kernel ships it, and it
 cannot change within version 1, though fields can be added. The extension
