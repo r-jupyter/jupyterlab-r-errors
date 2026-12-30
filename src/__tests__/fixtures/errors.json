@@ -1,0 +1,2240 @@
+{
+  "base nested": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "h(x)",
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "boom"
+          }
+        ]
+      }
+    ],
+    "ename": "simpleError",
+    "evalue": "boom",
+    "frames": [
+      {
+        "call": "f(1)",
+        "error": false,
+        "location": {
+          "cell": 2,
+          "column": 78,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 0,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "g(x)",
+        "error": false,
+        "location": {
+          "cell": 2,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 1,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "h(x)",
+        "error": false,
+        "location": {
+          "cell": 2,
+          "column": 29,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 2,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "stop(\"boom\")",
+        "error": true,
+        "location": {
+          "cell": 2,
+          "column": 52,
+          "line": 1
+        },
+        "namespace": "base",
+        "parent": 3,
+        "scope": "::",
+        "visible": true
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "tryCatch+finally": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "g()",
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "boom"
+          }
+        ]
+      }
+    ],
+    "ename": "simpleError",
+    "evalue": "boom",
+    "frames": [
+      {
+        "call": "f()",
+        "error": false,
+        "location": {
+          "cell": 3,
+          "column": 119,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 0,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "tryCatch(withCallingHandlers(g(), warning = identity), finally = NULL)",
+        "error": false,
+        "location": {
+          "cell": 3,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": "base",
+        "parent": 1,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "tryCatchList(expr, classes, parentenv, handlers)",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 2,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(g(), warning = identity)",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 1,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "g()",
+        "error": false,
+        "location": null,
+        "namespace": null,
+        "parent": 1,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "stop(\"boom\")",
+        "error": true,
+        "location": {
+          "cell": 3,
+          "column": 94,
+          "line": 1
+        },
+        "namespace": "base",
+        "parent": 5,
+        "scope": "::",
+        "visible": true
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "rethrow": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "f()",
+        "class": ["rlang_error", "error", "condition"],
+        "footer": [],
+        "location": {
+          "cell": 4,
+          "column": 136,
+          "line": 1
+        },
+        "message": [
+          {
+            "text": "Outer"
+          }
+        ]
+      },
+      {
+        "bullets": [],
+        "call": "g()",
+        "class": ["rlang_error", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "inner"
+          }
+        ]
+      }
+    ],
+    "ename": "rlang_error",
+    "evalue": "Outer\nCaused by error in `g()`:\n! inner",
+    "frames": [
+      {
+        "call": "f()",
+        "error": true,
+        "location": {
+          "cell": 4,
+          "column": 136,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 0,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "rlang::try_fetch(g(), error = function(e) cli::cli_abort(\"Outer\", parent = e))",
+        "error": false,
+        "location": {
+          "cell": 4,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": "rlang",
+        "parent": 1,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "tryCatch(withCallingHandlers(expr, condition = function(cnd) {\n    {\n        .__handler_frame__. <- TRUE\n        .__setup_frame__. <- frame\n        if (inherits(cnd, \"message\")) {\n            except <- c(\"warning\", \"error\")\n        }\n        else if (inherits(cnd, \"warning\")) {\n            except <- \"error\"\n        }\n        else {\n            except <- \"\"\n        }\n    }\n    while (!is_null(cnd)) {\n        if (inherits(cnd, \"error\")) {\n            out <- handlers[[1L]](cnd)\n            if (!inherits(out, \"rlang_zap\")) \n                throw(out)\n        }\n        inherit <- .subset2(.subset2(cnd, \"rlang\"), \"inherit\")\n        if (is_false(inherit)) {\n            return()\n        }\n        cnd <- .subset2(cnd, \"parent\")\n    }\n}), stackOverflowError = handlers[[1L]])",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 2,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "tryCatchList(expr, classes, parentenv, handlers)",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 3,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "tryCatchOne(expr, names, parentenv, handlers[[1L]])",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 4,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "doTryCatch(return(expr), name, parentenv, handler)",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 5,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(expr, condition = function(cnd) {\n    {\n        .__handler_frame__. <- TRUE\n        .__setup_frame__. <- frame\n        if (inherits(cnd, \"message\")) {\n            except <- c(\"warning\", \"error\")\n        }\n        else if (inherits(cnd, \"warning\")) {\n            except <- \"error\"\n        }\n        else {\n            except <- \"\"\n        }\n    }\n    while (!is_null(cnd)) {\n        if (inherits(cnd, \"error\")) {\n            out <- handlers[[1L]](cnd)\n            if (!inherits(out, \"rlang_zap\")) \n                throw(out)\n        }\n        inherit <- .subset2(.subset2(cnd, \"rlang\"), \"inherit\")\n        if (is_false(inherit)) {\n            return()\n        }\n        cnd <- .subset2(cnd, \"parent\")\n    }\n})",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 2,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "g()",
+        "error": true,
+        "location": null,
+        "namespace": null,
+        "parent": 1,
+        "scope": "global",
+        "visible": true
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "lapply": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "FUN(X[[i]], ...)",
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "three"
+          }
+        ]
+      }
+    ],
+    "ename": "simpleError",
+    "evalue": "three",
+    "frames": [
+      {
+        "call": "f(1:5)",
+        "error": false,
+        "location": {
+          "cell": 5,
+          "column": 75,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 0,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "lapply(x, function(i) if (i == 3) stop(\"three\") else i)",
+        "error": false,
+        "location": {
+          "cell": 5,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": "base",
+        "parent": 1,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "FUN(X[[i]], ...)",
+        "error": false,
+        "location": null,
+        "namespace": null,
+        "parent": 2,
+        "scope": null,
+        "visible": true
+      },
+      {
+        "call": "stop(\"three\")",
+        "error": true,
+        "location": {
+          "cell": 5,
+          "column": 28,
+          "line": 1
+        },
+        "namespace": "base",
+        "parent": 3,
+        "scope": "::",
+        "visible": true
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "dplyr mutate": {
+    "conditions": [
+      {
+        "bullets": [
+          {
+            "text": [
+              {
+                "text": "In group 1: `cyl = 4`."
+              }
+            ],
+            "type": "info"
+          }
+        ],
+        "call": "mutate(group_by(mtcars, cyl), z = stop(\"bad\"))",
+        "class": ["dplyr:::mutate_error", "rlang_error", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "In argument: `z = stop(\"bad\")`."
+          }
+        ]
+      },
+      {
+        "bullets": [],
+        "call": "eval()",
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "bad"
+          }
+        ]
+      }
+    ],
+    "ename": "dplyr:::mutate_error",
+    "evalue": "ℹ In argument: `z = stop(\"bad\")`.\nℹ In group 1: `cyl = 4`.\nCaused by error:\n! bad",
+    "frames": [
+      {
+        "call": "summarise(mutate(group_by(mtcars, cyl), z = stop(\"bad\")), n = n())",
+        "error": false,
+        "location": {
+          "cell": 6,
+          "column": 35,
+          "line": 1
+        },
+        "namespace": "dplyr",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "mutate(group_by(mtcars, cyl), z = stop(\"bad\"))",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "mutate.data.frame(group_by(mtcars, cyl), z = stop(\"bad\"))",
+        "error": true,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 0,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "mutate_cols(.data, dplyr_quosures(...), by)",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 3,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(for (i in seq_along(dots)) {\n    poke_error_context(dots, i, mask = mask)\n    context_poke(\"column\", old_current_column)\n    new_columns <- mutate_col(dots[[i]], data, mask, new_columns)\n}, error = dplyr_error_handler(dots = dots, mask = mask, bullets = mutate_bullets, \n    error_call = error_call, error_class = \"dplyr:::mutate_error\"), warning = dplyr_warning_handler(state = warnings_state, \n    mask = mask, error_call = error_call))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 4,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "mutate_col(dots[[i]], data, mask, new_columns)",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 4,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "mask$eval_all_mutate(quo)",
+        "error": false,
+        "location": null,
+        "namespace": null,
+        "parent": 6,
+        "scope": null,
+        "visible": true
+      },
+      {
+        "call": "eval()",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 7,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "stop(\"bad\")",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": ".handleSimpleError(`<fn>`, \"bad\", base::quote(eval()))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": false
+      },
+      {
+        "call": "h(simpleError(msg, call))",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 10,
+        "scope": "local",
+        "visible": false
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "dplyr missing col": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "dplyr::filter(mtcars, foo > 1)",
+        "class": ["rlang_error", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "In argument: `foo > 1`."
+          }
+        ]
+      },
+      {
+        "bullets": [],
+        "call": null,
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "object 'foo' not found"
+          }
+        ]
+      }
+    ],
+    "ename": "rlang_error",
+    "evalue": "ℹ In argument: `foo > 1`.\nCaused by error:\n! object 'foo' not found",
+    "frames": [
+      {
+        "call": "dplyr::arrange(dplyr::filter(mtcars, foo > 1), mpg)",
+        "error": false,
+        "location": {
+          "cell": 7,
+          "column": 1,
+          "line": 1
+        },
+        "namespace": "dplyr",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "dplyr::filter(mtcars, foo > 1)",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "filter.data.frame(mtcars, foo > 1)",
+        "error": true,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 0,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "filter_impl(.data = .data, ..., .by = {\n    {\n        .by\n    }\n}, .preserve = .preserve, .verb = \"filter\")",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 3,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "filter_rows(data = .data, dots = dots, by = by, verb = .verb, error_call = .error_call, \n    user_env = .user_env)",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 4,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "filter_eval(dots = dots, dots_expanded = dots_expanded, invert = invert, mask = mask, \n    error_call = error_call, user_env = user_env)",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 5,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(mask$eval_all_filter(dots_expanded, invert, env_filter), error = dplyr_error_handler(dots = dots, \n    mask = mask, bullets = filter_bullets, error_call = error_call), warning = function(cnd) {\n    local_error_context(dots, i, mask)\n    warning_handler(cnd)\n}, `dplyr:::signal_filter_one_column_matrix` = function(e) {\n    warn_filter_one_column_matrix(env = error_call, user_env = user_env)\n})",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 6,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "mask$eval_all_filter(dots_expanded, invert, env_filter)",
+        "error": false,
+        "location": null,
+        "namespace": null,
+        "parent": 6,
+        "scope": null,
+        "visible": true
+      },
+      {
+        "call": "eval()",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 8,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": ".handleSimpleError(`<fn>`, \"object 'foo' not found\", base::quote(NULL))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": false
+      },
+      {
+        "call": "h(simpleError(msg, call))",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 10,
+        "scope": "local",
+        "visible": false
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "purrr map": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "purrr::map(1:3, function(i) purrr::map_dbl(1:2, function(j) if (j == 2) stop(\"in map\") else j))",
+        "class": ["purrr_error_indexed", "rlang_error", "error", "condition"],
+        "footer": [],
+        "location": {
+          "cell": 8,
+          "column": 1,
+          "line": 1
+        },
+        "message": [
+          {
+            "text": "In index: 1."
+          }
+        ]
+      },
+      {
+        "bullets": [],
+        "call": "purrr::map_dbl(1:2, function(j) if (j == 2) stop(\"in map\") else j)",
+        "class": ["purrr_error_indexed", "rlang_error", "error", "condition"],
+        "footer": [],
+        "location": {
+          "cell": 8,
+          "column": 17,
+          "line": 1
+        },
+        "message": [
+          {
+            "text": "In index: 2."
+          }
+        ]
+      },
+      {
+        "bullets": [],
+        "call": ".f(.x[[i]], ...)",
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "in map"
+          }
+        ]
+      }
+    ],
+    "ename": "purrr_error_indexed",
+    "evalue": "ℹ In index: 1.\nCaused by error in `purrr::map_dbl()` at cell-8.R:1:17:\nℹ In index: 2.\nCaused by error in `.f()`:\n! in map",
+    "frames": [
+      {
+        "call": "purrr::map(1:3, function(i) purrr::map_dbl(1:2, function(j) if (j == 2) stop(\"in map\") else j))",
+        "error": false,
+        "location": {
+          "cell": 8,
+          "column": 1,
+          "line": 1
+        },
+        "namespace": "purrr",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "map_(\"list\", .x, .f, ..., .progress = .progress)",
+        "error": false,
+        "location": null,
+        "namespace": "purrr",
+        "parent": 1,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "with_indexed_errors(i = i, names = names, error_call = .purrr_error_call, call_with_cleanup(map_impl, \n    environment(), .type, .progress, n, names, i))",
+        "error": false,
+        "location": null,
+        "namespace": "purrr",
+        "parent": 2,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(expr, error = function(cnd) {\n    if (i == 0L) {\n    }\n    else {\n        message <- c(i = \"In index: {i}.\")\n        if (!is.null(names) && !is.na(names[[i]]) && names[[i]] != \"\") {\n            name <- names[[i]]\n            message <- c(message, i = \"With name: {name}.\")\n        }\n        else {\n            name <- NULL\n        }\n        cli::cli_abort(message, location = i, name = name, parent = cnd, call = error_call, \n            class = \"purrr_error_indexed\")\n    }\n})",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 3,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "call_with_cleanup(map_impl, environment(), .type, .progress, n, names, i)",
+        "error": false,
+        "location": null,
+        "namespace": "purrr",
+        "parent": 2,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": ".f(.x[[i]], ...)",
+        "error": false,
+        "location": null,
+        "namespace": null,
+        "parent": 2,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "purrr::map_dbl(1:2, function(j) if (j == 2) stop(\"in map\") else j)",
+        "error": true,
+        "location": {
+          "cell": 8,
+          "column": 17,
+          "line": 1
+        },
+        "namespace": "purrr",
+        "parent": 6,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "map_(\"double\", .x, .f, ..., .progress = .progress)",
+        "error": false,
+        "location": null,
+        "namespace": "purrr",
+        "parent": 7,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "with_indexed_errors(i = i, names = names, error_call = .purrr_error_call, call_with_cleanup(map_impl, \n    environment(), .type, .progress, n, names, i))",
+        "error": false,
+        "location": null,
+        "namespace": "purrr",
+        "parent": 8,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(expr, error = function(cnd) {\n    if (i == 0L) {\n    }\n    else {\n        message <- c(i = \"In index: {i}.\")\n        if (!is.null(names) && !is.na(names[[i]]) && names[[i]] != \"\") {\n            name <- names[[i]]\n            message <- c(message, i = \"With name: {name}.\")\n        }\n        else {\n            name <- NULL\n        }\n        cli::cli_abort(message, location = i, name = name, parent = cnd, call = error_call, \n            class = \"purrr_error_indexed\")\n    }\n})",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 9,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "call_with_cleanup(map_impl, environment(), .type, .progress, n, names, i)",
+        "error": false,
+        "location": null,
+        "namespace": "purrr",
+        "parent": 8,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": ".f(.x[[i]], ...)",
+        "error": false,
+        "location": null,
+        "namespace": null,
+        "parent": 8,
+        "scope": null,
+        "visible": true
+      },
+      {
+        "call": "stop(\"in map\")",
+        "error": false,
+        "location": {
+          "cell": 8,
+          "column": 42,
+          "line": 1
+        },
+        "namespace": "base",
+        "parent": 12,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": ".handleSimpleError(`<fn>`, \"in map\", base::quote(.f(.x[[i]], ...)))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": false
+      },
+      {
+        "call": "h(simpleError(msg, call))",
+        "error": false,
+        "location": null,
+        "namespace": "purrr",
+        "parent": 14,
+        "scope": "local",
+        "visible": false
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "recursion": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "r(n - 1)",
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "deep"
+          }
+        ]
+      }
+    ],
+    "ename": "simpleError",
+    "evalue": "deep",
+    "frames": [
+      {
+        "call": "r(60)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 58,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 0,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 1,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 2,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 3,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 4,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 5,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 6,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 7,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 8,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 9,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 10,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 11,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 12,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 13,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 14,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 15,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 16,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 17,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 18,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 19,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 20,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 21,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 22,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 23,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 24,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 25,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 26,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 27,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 28,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 29,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 30,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 31,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 32,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 33,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 34,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 35,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 36,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 37,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 38,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 39,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 40,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 41,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 42,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 43,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 44,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 45,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 46,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 47,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 48,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 49,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 50,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 51,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 52,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 53,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 54,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 55,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 56,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 57,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 58,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 59,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "r(n - 1)",
+        "error": false,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": null,
+        "parent": 60,
+        "scope": "global",
+        "visible": true
+      },
+      {
+        "call": "stop(\"deep\")",
+        "error": true,
+        "location": {
+          "cell": 9,
+          "column": 6,
+          "line": 1
+        },
+        "namespace": "base",
+        "parent": 61,
+        "scope": "::",
+        "visible": true
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "lm": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "eval(predvars, data, env)",
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "object 'y' not found"
+          }
+        ]
+      }
+    ],
+    "ename": "simpleError",
+    "evalue": "object 'y' not found",
+    "frames": [
+      {
+        "call": "lm(y ~ x, data = data.frame(x = 1:3))",
+        "error": false,
+        "location": {
+          "cell": 10,
+          "column": 1,
+          "line": 1
+        },
+        "namespace": "stats",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "eval(mf, parent.frame())",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 1,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "eval(mf, parent.frame())",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 2,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "stats::model.frame(formula = y ~ x, data = data.frame(x = 1:3), drop.unused.levels = TRUE)",
+        "error": false,
+        "location": null,
+        "namespace": "stats",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "model.frame.default(formula = y ~ x, data = data.frame(x = 1:3), drop.unused.levels = TRUE)",
+        "error": false,
+        "location": null,
+        "namespace": "stats",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "eval(predvars, data, env)",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 5,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "eval(predvars, data, env)",
+        "error": true,
+        "location": null,
+        "namespace": "base",
+        "parent": 6,
+        "scope": "::",
+        "visible": true
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "ggplot": {
+    "conditions": [
+      {
+        "bullets": [
+          {
+            "text": [
+              {
+                "text": "Error occurred in the 1st layer."
+              }
+            ],
+            "type": "info"
+          }
+        ],
+        "call": "ggplot2::geom_point()",
+        "class": ["rlang_error", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "Problem while computing aesthetics."
+          }
+        ]
+      },
+      {
+        "bullets": [],
+        "call": null,
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "object 'foo' not found"
+          }
+        ]
+      }
+    ],
+    "ename": "rlang_error",
+    "evalue": "Problem while computing aesthetics.\nℹ Error occurred in the 1st layer.\nCaused by error:\n! object 'foo' not found",
+    "frames": [
+      {
+        "call": "print(ggplot2::ggplot(mtcars, ggplot2::aes(foo, mpg)) + ggplot2::geom_point())",
+        "error": false,
+        "location": {
+          "cell": 11,
+          "column": 1,
+          "line": 1
+        },
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "`print.ggplot2::ggplot`(ggplot2::ggplot(mtcars, ggplot2::aes(foo, mpg)) + ggplot2::geom_point())",
+        "error": false,
+        "location": null,
+        "namespace": "ggplot2",
+        "parent": 0,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "ggplot_build(x)",
+        "error": false,
+        "location": null,
+        "namespace": "ggplot2",
+        "parent": 2,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "`ggplot_build.ggplot2::ggplot`(x)",
+        "error": false,
+        "location": null,
+        "namespace": "ggplot2",
+        "parent": 2,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "by_layer(function(l, d) l$compute_aesthetics(d, plot), layers, data, \"computing aesthetics\")",
+        "error": false,
+        "location": null,
+        "namespace": "ggplot2",
+        "parent": 4,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "try_fetch(for (i in seq_along(data)) {\n    out[[i]] <- f(l = layers[[i]], d = data[[i]])\n}, error = function(cnd) {\n    cli::cli_abort(c(\"Problem while {step}.\", i = \"Error occurred in the {ordinal(i)} layer.\"), \n        call = layers[[i]]$constructor, parent = cnd)\n})",
+        "error": false,
+        "location": null,
+        "namespace": "rlang",
+        "parent": 5,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "tryCatch(withCallingHandlers(expr, condition = function(cnd) {\n    {\n        .__handler_frame__. <- TRUE\n        .__setup_frame__. <- frame\n        if (inherits(cnd, \"message\")) {\n            except <- c(\"warning\", \"error\")\n        }\n        else if (inherits(cnd, \"warning\")) {\n            except <- \"error\"\n        }\n        else {\n            except <- \"\"\n        }\n    }\n    while (!is_null(cnd)) {\n        if (inherits(cnd, \"error\")) {\n            out <- handlers[[1L]](cnd)\n            if (!inherits(out, \"rlang_zap\")) \n                throw(out)\n        }\n        inherit <- .subset2(.subset2(cnd, \"rlang\"), \"inherit\")\n        if (is_false(inherit)) {\n            return()\n        }\n        cnd <- .subset2(cnd, \"parent\")\n    }\n}), stackOverflowError = handlers[[1L]])",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 6,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "tryCatchList(expr, classes, parentenv, handlers)",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 7,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "tryCatchOne(expr, names, parentenv, handlers[[1L]])",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 8,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "doTryCatch(return(expr), name, parentenv, handler)",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 9,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(expr, condition = function(cnd) {\n    {\n        .__handler_frame__. <- TRUE\n        .__setup_frame__. <- frame\n        if (inherits(cnd, \"message\")) {\n            except <- c(\"warning\", \"error\")\n        }\n        else if (inherits(cnd, \"warning\")) {\n            except <- \"error\"\n        }\n        else {\n            except <- \"\"\n        }\n    }\n    while (!is_null(cnd)) {\n        if (inherits(cnd, \"error\")) {\n            out <- handlers[[1L]](cnd)\n            if (!inherits(out, \"rlang_zap\")) \n                throw(out)\n        }\n        inherit <- .subset2(.subset2(cnd, \"rlang\"), \"inherit\")\n        if (is_false(inherit)) {\n            return()\n        }\n        cnd <- .subset2(cnd, \"parent\")\n    }\n})",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 6,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "f(l = layers[[i]], d = data[[i]])",
+        "error": false,
+        "location": null,
+        "namespace": "ggplot2",
+        "parent": 5,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "l$compute_aesthetics(d, plot)",
+        "error": false,
+        "location": null,
+        "namespace": null,
+        "parent": 12,
+        "scope": null,
+        "visible": true
+      },
+      {
+        "call": "compute_aesthetics(..., self = self)",
+        "error": false,
+        "location": null,
+        "namespace": "ggplot2",
+        "parent": 13,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "eval_aesthetics(aesthetics, data)",
+        "error": false,
+        "location": null,
+        "namespace": "ggplot2",
+        "parent": 14,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "lapply(aesthetics, eval_tidy, data = data, env = env)",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 15,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "FUN(X[[i]], ...)",
+        "error": false,
+        "location": null,
+        "namespace": "rlang",
+        "parent": 16,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": ".handleSimpleError(`<fn>`, \"object 'foo' not found\", base::quote(NULL))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": false
+      },
+      {
+        "call": "h(simpleError(msg, call))",
+        "error": false,
+        "location": null,
+        "namespace": "rlang",
+        "parent": 18,
+        "scope": "local",
+        "visible": false
+      },
+      {
+        "call": "handlers[[1L]](cnd)",
+        "error": true,
+        "location": null,
+        "namespace": null,
+        "parent": 19,
+        "scope": null,
+        "visible": false
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "across": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "dplyr::summarise(mtcars, dplyr::across(everything(), function(x) if (is.numeric(x)) stop(\"no\") else x))",
+        "class": ["rlang_error", "error", "condition"],
+        "footer": [],
+        "location": {
+          "cell": 12,
+          "column": 1,
+          "line": 1
+        },
+        "message": [
+          {
+            "text": "In argument: `dplyr::across(everything(), function(x) if (is.numeric(x)) stop(\"no\") else x)`."
+          }
+        ]
+      },
+      {
+        "bullets": [],
+        "call": "across()",
+        "class": ["rlang_error", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "Can't compute column `mpg`."
+          }
+        ]
+      },
+      {
+        "bullets": [],
+        "call": "eval()",
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "no"
+          }
+        ]
+      }
+    ],
+    "ename": "rlang_error",
+    "evalue": "ℹ In argument: `dplyr::across(everything(), function(x) if\n  (is.numeric(x)) stop(\"no\") else x)`.\nCaused by error in `across()`:\n! Can't compute column `mpg`.\nCaused by error:\n! no",
+    "frames": [
+      {
+        "call": "dplyr::summarise(mtcars, dplyr::across(everything(), function(x) if (is.numeric(x)) stop(\"no\") else x))",
+        "error": false,
+        "location": {
+          "cell": 12,
+          "column": 1,
+          "line": 1
+        },
+        "namespace": "dplyr",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "summarise.data.frame(mtcars, dplyr::across(everything(), function(x) if (is.numeric(x)) stop(\"no\") else x))",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 0,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "summarise_cols(.data, dplyr_quosures(...), by, \"summarise\")",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 2,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers({\n    for (i in seq_along(dots)) {\n        poke_error_context(dots, i, mask = mask)\n        context_poke(\"column\", old_current_column)\n        dot <- dots[[i]]\n        dot <- expand_pick(dot, mask)\n        quosures <- expand_across(dot)\n        quosures_results <- map(quosures, summarise_eval_one, mask = mask)\n        for (k in seq_along(quosures)) {\n            quo <- quosures[[k]]\n            quo_data <- attr(quo, \"dplyr:::data\")\n            quo_result <- quosures_results[[k]]\n            if (is.null(quo_result)) {\n                next\n            }\n            types_k <- quo_result$types\n            chunks_k <- quo_result$chunks\n            results_k <- quo_result$results\n            if (!quo_data$is_named && is.data.frame(types_k)) {\n                chunks_extracted <- .Call(dplyr_extract_chunks, chunks_k, types_k)\n                types_k_names <- names(types_k)\n                for (j in seq_along(chunks_extracted)) {\n                  mask$add_one(name = types_k_names[j], chunks = chunks_extracted[[j]], \n                    result = results_k[[j]])\n                }\n                chunks <- append(chunks, chunks_extracted)\n                types <- append(types, as.list(types_k))\n                results <- append(results, results_k)\n                out_names <- c(out_names, types_k_names)\n            }\n            else {\n                name <- dplyr_quosure_name(quo_data)\n                mask$add_one(name = name, chunks = chunks_k, result = results_k)\n                chunks <- append(chunks, list(chunks_k))\n                types <- append(types, list(types_k))\n                results <- append(results, list(results_k))\n                out_names <- c(out_names, name)\n            }\n        }\n    }\n    if (verb == \"summarise\") {\n        .Call(dplyr_summarise_check_all_size_one, chunks, n_groups)\n        group_sizes <- NULL\n    }\n    else {\n        group_sizes <- .Call(dplyr_reframe_recycle_horizontally_in_place, chunks, \n            result ...))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 3,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "map(quosures, summarise_eval_one, mask = mask)",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 3,
+        "scope": ":::",
+        "visible": true
+      },
+      {
+        "call": "lapply(.x, .f, ...)",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 5,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "FUN(X[[i]], ...)",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 6,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(mask$eval_all_summarise(quo), error = function(cnd) {\n    name <- dplyr_quosure_name(quo_data)\n    msg <- glue(\"Can't compute column `{name}`.\")\n    abort(msg, call = call(\"across\"), parent = cnd)\n})",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 7,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "mask$eval_all_summarise(quo)",
+        "error": false,
+        "location": null,
+        "namespace": null,
+        "parent": 7,
+        "scope": null,
+        "visible": true
+      },
+      {
+        "call": "eval()",
+        "error": false,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 9,
+        "scope": "local",
+        "visible": true
+      },
+      {
+        "call": "stop(\"no\")",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": ".handleSimpleError(`<fn>`, \"no\", base::quote(eval()))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": false
+      },
+      {
+        "call": "h(simpleError(msg, call))",
+        "error": true,
+        "location": null,
+        "namespace": "dplyr",
+        "parent": 12,
+        "scope": "local",
+        "visible": false
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  },
+  "suppress": {
+    "conditions": [
+      {
+        "bullets": [],
+        "call": "with_preserve_seed({\n    set_seed(list(seed = seed, rng_kind = rng_kind))\n    code\n})",
+        "class": ["simpleError", "error", "condition"],
+        "footer": [],
+        "location": null,
+        "message": [
+          {
+            "text": "in seed"
+          }
+        ]
+      }
+    ],
+    "ename": "simpleError",
+    "evalue": "in seed",
+    "frames": [
+      {
+        "call": "suppressMessages(suppressWarnings(withr::with_seed(1, stop(\"in seed\"))))",
+        "error": false,
+        "location": {
+          "cell": 13,
+          "column": 1,
+          "line": 1
+        },
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(expr, message = function(c) if (inherits(c, classes)) tryInvokeRestart(\"muffleMessage\"))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 1,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "suppressWarnings(withr::with_seed(1, stop(\"in seed\")))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "withCallingHandlers(expr, warning = function(w) if (inherits(w, classes)) tryInvokeRestart(\"muffleWarning\"))",
+        "error": false,
+        "location": null,
+        "namespace": "base",
+        "parent": 3,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "withr::with_seed(1, stop(\"in seed\"))",
+        "error": false,
+        "location": null,
+        "namespace": "withr",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "with_preserve_seed({\n    set_seed(list(seed = seed, rng_kind = rng_kind))\n    code\n})",
+        "error": false,
+        "location": null,
+        "namespace": "withr",
+        "parent": 5,
+        "scope": "::",
+        "visible": true
+      },
+      {
+        "call": "stop(\"in seed\")",
+        "error": true,
+        "location": null,
+        "namespace": "base",
+        "parent": 0,
+        "scope": "::",
+        "visible": true
+      }
+    ],
+    "frames_omitted": 0,
+    "version": 1
+  }
+}

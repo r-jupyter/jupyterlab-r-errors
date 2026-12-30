@@ -295,19 +295,39 @@ data.
 - It opens the `r-jupyter.errors` comm for each R kernel of a notebook or
   console, and again after a restart; turning the panel off in the
   settings closes them.
-- Layout: the message on the left, the backtrace on the right; stacked
+- Layout in 0.1.0: the message on the left, the backtrace on the right; stacked
   when the output area is narrow.
 - Text: each condition's line, `Error in outer(1):` or
   `Caused by error in inner():`, from its call and its place in the chain,
   then its message, bullets and footer, with cli's classes styled as
   JupyterLab styles code, values, paths and links: a `url` or `href` span is
   a link.
-- The backtrace: the branch from the cell to the error, as rlang's
-  `"branch"` shows it, with the frames of packages folded and expandable.
-- The full trace: a toggle shows all the frames as a tree, as
-  `rlang::last_trace(drop = FALSE)` prints it, with the frames rlang hides
-  (`visible: false`). The data carries the full tree, within the size
-  bounds; the branch is computed by the extension.
+- A thick red border on the left tells an error, rather than JupyterLab's red
+  background: it is less intrusive, and leaves cli's colours readable.
+- The backtrace is minimized at first, inside its panel: the message is what one
+  reads first, and most errors need no more. JupyterLab's own sidebar was the
+  alternative: it would show one error at a time, away from it.
+  - The button that opens it stays at the right edge, so a second click undoes the
+    first.
+  - The width is a share of the panel, from 20% to 80%. The last one chosen is that
+    of the next backtrace to open, until the page is loaded again. It isn't saved.
+  - When the panel is narrow, the backtrace opens below the message.
+- The backtrace: one tree of the frames (`src/tree.ts` has its rules, and
+  `src/backtrace.ts` draws it).
+  - Open at first: the way from the cell to each frame that raised an error. When
+    rlang hides them, as for errors raised again from a handler, the way to the last
+    frame that shows. The rest is folded, with the number of frames below.
+  - The frames rlang hides (`visible: false`) are left out, and shown on demand.
+    What is below a frame that doesn't show is below the nearest one that does.
+  - A function that calls itself four times in a row or more shows its first and last
+    calls, and the others in one line.
+  - Folding runs of frames of the same package isn't needed: on real errors, it
+    saves a line or two once branches fold.
+  - The keys of the tree are taken on the window, while it has the focus: the
+    notebook listens to them from the document, before they come to outputs.
+  - Icons unfold all, fold back to the error, and show the hidden frames, with a
+    tooltip and a label for screen readers.
+  - What is folded isn't saved.
 - Locations: `In [12], line 3` links to that cell and line, opening the
   file editor for `file` locations. Cells whose execution count is no
   longer in the notebook are shown without a link.
@@ -327,13 +347,13 @@ The first release follows xeus-r 1.0.0 closely, and does little:
 
 - The comm, the renderer, and hiding the `error` output.
 - The message with its bullets on the left, the branch of the backtrace on
-  the right, stacked when narrow; a toggle for the full trace.
+  the right, stacked when narrow; a toggle for the full trace. Since 0.2.0, the tree
+  replaces both.
 - Locations shown as text, `In [12], line 3`.
 - Jest tests on sample data from real errors.
 - Released on conda-forge. Not on PyPI or npm for now.
 
-Later: clickable locations (jupyter-xeus/xeus-r#335), folding package
-frames, settings.
+Later: clickable locations (jupyter-xeus/xeus-r#335), settings.
 
 The data format is the part to get right first: the kernel ships it, and it
 cannot change within version 1, though fields can be added. The extension

@@ -2,6 +2,19 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## Unreleased
+
+- A red border on the left of the panel replaces the red background.
+- The backtrace is minimized at first, to a strip at the right edge of the panel. A
+  click opens it, and its border can be dragged to resize it.
+- The backtrace is one tree that folds, with the mouse or the keyboard. Only the
+  way to the error is open at first. It replaces the short backtrace and the list
+  of all the frames.
+- The backtrace isn't empty any more for errors raised again from a handler, such as
+  those of ggplot2.
+- The calls of a function by itself are in one line.
+- The code that an error says to run is a link, with jupyterlab-r-run.
+
 ## 0.1.0
 
 First release, for xeus-r 1.0.0.

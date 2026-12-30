@@ -4,26 +4,33 @@
 
 A JupyterLab extension that shows the errors of the
 [xeus-r](https://github.com/jupyter-xeus/xeus-r) kernel as panels rather than
-console text: the message on the left, the backtrace on the right.
+console text: the message, with the backtrace one click away.
 [Errors as panels](https://paon.science/jupyter.errors/articles/errors.html)
 says how to read them.
 
-![An error from cli and a chained error from dplyr, each shown as a panel: the message on the left, with cli's markup in colour, and the backtrace on the right](docs/images/with-extension.png)
+![An error from cli and a chained error from dplyr, each shown as a panel: the message, with cli's markup in colour, and the backtrace, minimized for the first and open for the second](docs/images/with-extension.png)
 
 - **What the author wrote:** messages keep the structure their author gave them
   with [cli](https://cli.r-lib.org) or [rlang](https://rlang.r-lib.org).
   Bullets have their own lines, and the markup is in colour: arguments,
   functions, classes, values and links.
 - **Chains of errors:** each cause has its own header.
-- **A short backtrace:** by default, only the calls from the cell to the error,
-  with where each call is in the notebook, such as `In [3], line 1`.
-- **The full trace on demand:** **Show all frames** shows the whole tree,
-  including the frames rlang hides, which are faded.
+- **The message first:** the backtrace is minimized to a strip at the right edge of
+  the panel. A click opens it, and its border can be dragged to resize it. In a
+  narrow notebook, it opens below the message.
+- **A backtrace that folds:** a tree of the calls, where only the way from the cell
+  to the error is open at first, with where each call is in the notebook, such as
+  `In [3], line 1`. A caret unfolds the calls below another, and a click on a call
+  shows it whole. The keyboard works too: arrows move and fold, Enter shows a call
+  whole.
+- **Nothing is lost:** icons next to the title unfold the whole tree, fold it back
+  to the error, and show the frames that rlang hides, faded. The many calls of a
+  function by itself are in one line.
 - **Code to click:** with
   [jupyterlab-r-run](https://github.com/r-jupyter/jupyterlab-r-run), the code
   that an error says to run, from cli's `{.run pkg::fun()}`, is a link.
 
-![The full backtrace of the dplyr error, as a tree](docs/images/full-backtrace.png)
+![The backtrace of the dplyr error, all unfolded](docs/images/full-backtrace.png)
 
 Without the extension, the same notebook shows the errors as R's console prints
 them:

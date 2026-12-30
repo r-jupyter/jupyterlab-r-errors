@@ -4,14 +4,8 @@
  */
 
 import { IErrorData, isErrorData } from '../data';
-import {
-  branch,
-  callName,
-  frameLabel,
-  locationText,
-  PANEL_CLASS,
-  renderError
-} from '../render';
+import { callName, frameLabel, locationText } from '../labels';
+import { PANEL_CLASS, renderError } from '../render';
 
 import base from './fixtures/base.json';
 import cliMarkup from './fixtures/cli-markup.json';
@@ -71,9 +65,11 @@ describe('renderError', () => {
     expect(node.classList.contains(PANEL_CLASS)).toBe(true);
     expect(texts(node, '.jp-RErrors-header')[0]).toMatch(/^Error in g\(\):/);
     expect(texts(node, '.jp-RErrors-text')).toEqual(['boom']);
-    expect(
-      texts(node, '.jp-RErrors-frames:not(.jp-mod-tree) .jp-RErrors-call')
-    ).toEqual(['f(1)', 'g(x)', 'base::stop("boom")']);
+    expect(texts(node, '.jp-RErrors-frames .jp-RErrors-call')).toEqual([
+      'f(1)',
+      'g(x)',
+      'base::stop("boom")'
+    ]);
   });
 
   it("keeps cli's markup as elements, and its bullets' types", () => {
@@ -108,63 +104,9 @@ describe('renderError', () => {
     ]);
   });
 
-  it('shows the branch, and all the frames on demand', () => {
-    const data = fixture(deep);
-    const node = renderError(data);
-
-    const [short, full] = Array.from(
-      node.querySelectorAll('.jp-RErrors-frames')
-    ) as HTMLElement[];
-    const toggle = node.querySelector('.jp-RErrors-toggle') as HTMLElement;
-
-    expect(short.hidden).toBe(false);
-    expect(full.hidden).toBe(true);
-    expect(toggle.textContent).toBe('Show all 302 frames');
-
-    toggle.click();
-    expect(short.hidden).toBe(true);
-    expect(full.hidden).toBe(false);
-    expect(full.querySelectorAll('.jp-RErrors-frame')).toHaveLength(200);
-    expect(texts(full, '.jp-RErrors-omitted')).toEqual([
-      '… 102 frames omitted'
-    ]);
-  });
-
   it('leaves the backtrace out when there are no frames', () => {
     const node = renderError({ ...fixture(base), frames: [] });
     expect(node.querySelector('.jp-RErrors-backtrace')).toBeNull();
-  });
-});
-
-describe('branch', () => {
-  it('follows the parents from the error to the top', () => {
-    const frame = (parent: number, error = false) => ({
-      call: 'f()',
-      parent,
-      namespace: null,
-      scope: null,
-      visible: true,
-      error,
-      location: null
-    });
-    // 1 <- 2 <- 4, and 3 called from 1.
-    const frames = [frame(0), frame(1), frame(1), frame(2, true)];
-    expect(branch(frames)).toEqual([0, 1, 3]);
-  });
-
-  it('keeps the generic that dispatched, an earlier sibling', () => {
-    const frame = (parent: number, error = false) => ({
-      call: 'f()',
-      parent,
-      namespace: null,
-      scope: null,
-      visible: true,
-      error,
-      location: null
-    });
-    // summarise() dispatches to summarise.grouped_df(), which raises.
-    const frames = [frame(0), frame(0), frame(2, true)];
-    expect(branch(frames)).toEqual([0, 1, 2]);
   });
 });
 
