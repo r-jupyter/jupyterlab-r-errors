@@ -2,6 +2,16 @@
 
 <!-- <START NEW CHANGELOG ENTRY> -->
 
+## Unreleased
+
+- The backtrace is one tree that folds, with the mouse or the keyboard. Only the
+  way to the error is open at first. It replaces the short backtrace and the list
+  of all the frames.
+- The backtrace isn't empty any more for errors raised again from a handler, such as
+  those of ggplot2.
+- The calls of a function by itself are in one line.
+- The code that an error says to run is a link, with jupyterlab-r-run.
+
 ## 0.1.0
 
 First release, for xeus-r 1.0.0.

@@ -15,15 +15,19 @@ says how to read them.
   Bullets have their own lines, and the markup is in colour: arguments,
   functions, classes, values and links.
 - **Chains of errors:** each cause has its own header.
-- **A short backtrace:** by default, only the calls from the cell to the error,
-  with where each call is in the notebook, such as `In [3], line 1`.
-- **The full trace on demand:** **Show all frames** shows the whole tree,
-  including the frames rlang hides, which are faded.
+- **A backtrace that folds:** a tree of the calls, where only the way from the cell
+  to the error is open at first, with where each call is in the notebook, such as
+  `In [3], line 1`. A caret unfolds the calls below another, and a click on a call
+  shows it whole. The keyboard works too: arrows move and fold, Enter shows a call
+  whole.
+- **Nothing is lost:** icons next to the title unfold the whole tree, fold it back
+  to the error, and show the frames that rlang hides, faded. The many calls of a
+  function by itself are in one line.
 - **Code to click:** with
   [jupyterlab-r-run](https://github.com/r-jupyter/jupyterlab-r-run), the code
   that an error says to run, from cli's `{.run pkg::fun()}`, is a link.
 
-![The full backtrace of the dplyr error, as a tree](docs/images/full-backtrace.png)
+![The backtrace of the dplyr error, all unfolded](docs/images/full-backtrace.png)
 
 Without the extension, the same notebook shows the errors as R's console prints
 them:

@@ -3,15 +3,16 @@
  * backtrace on the right.
  */
 
-import {
+import { renderBacktrace } from './backtrace';
+import type {
   BulletType,
   IBullet,
   ICondition,
   IErrorData,
-  IFrame,
-  ILocation,
   ISpan
 } from './data';
+import { element } from './dom';
+import { callName, locationText } from './labels';
 
 /** The class of the panel's root. */
 export const PANEL_CLASS = 'jp-RErrors';
@@ -48,21 +49,6 @@ const CODE_CLASSES = new Set([
   'val',
   'var'
 ]);
-
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  className?: string,
-  text?: string
-): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (className) {
-    node.className = className;
-  }
-  if (text !== undefined) {
-    node.textContent = text;
-  }
-  return node;
-}
 
 function isWebLink(text: string): boolean {
   return /^https?:\/\//.test(text);
@@ -159,160 +145,6 @@ function renderCondition(condition: ICondition, parent: boolean): HTMLElement {
     node.appendChild(renderBullets(condition.footer, 'jp-RErrors-footer'));
   }
 
-  return node;
-}
-
-/** Where code is: "In [12], line 3" for a cell, "file.R:3" for a file. */
-export function locationText(location: ILocation | null): string {
-  if (!location) {
-    return '';
-  }
-  if (location.cell !== undefined) {
-    return `In [${location.cell}], line ${location.line}`;
-  }
-  if (location.file) {
-    const name = location.file.split(/[\\/]/).pop();
-    return `${name}:${location.line}`;
-  }
-  return '';
-}
-
-/** A frame's call as rlang labels it: "pkg::f()", "pkg (local) f()". */
-export function frameLabel(frame: IFrame): string {
-  const { call, namespace, scope } = frame;
-  if (!namespace || !scope || scope === 'global' || call.includes('::')) {
-    return call;
-  }
-  if (scope === '::' || scope === ':::') {
-    return `${namespace}${scope}${call}`;
-  }
-  if (scope === 'local') {
-    return `${namespace} (local) ${call}`;
-  }
-  return call;
-}
-
-/** The indexes (0-based) of the frames from the top to the error. */
-export function branch(frames: IFrame[]): number[] {
-  let i = -1;
-  for (let k = frames.length - 1; k >= 0; k--) {
-    if (frames[k].error) {
-      i = k;
-      break;
-    }
-  }
-  if (i < 0) {
-    i = frames.length - 1;
-  }
-
-  // A frame's earlier siblings are on the stack too, such as the generic
-  // that dispatched to a method: rlang shows them, as one level.
-  const path: number[] = [];
-  while (i >= 0) {
-    path.unshift(i);
-    let j = i - 1;
-    while (j >= 0 && frames[j].parent === frames[i].parent) {
-      path.unshift(j);
-      j--;
-    }
-    i = frames[i].parent - 1;
-  }
-  return path.filter(k => frames[k].visible);
-}
-
-/**
- * The function of a call, as rlang names it in headers: `f()` for
- * `f(x, y)`. Other calls, such as those of anonymous functions, are kept.
- */
-export function callName(call: string): string {
-  const match = /^((?:[A-Za-z.][\w.]*:::?)?[A-Za-z.][\w.]*)\(/.exec(call);
-  return match ? `${match[1]}()` : call;
-}
-
-function depths(frames: IFrame[]): number[] {
-  const out: number[] = [];
-  frames.forEach((frame, i) => {
-    out[i] = frame.parent > 0 ? out[frame.parent - 1] + 1 : 0;
-  });
-  return out;
-}
-
-function renderFrame(frame: IFrame, depth: number): HTMLElement {
-  const item = element('li', 'jp-RErrors-frame');
-  if (frame.error) {
-    item.classList.add('jp-mod-error');
-  }
-  if (!frame.visible) {
-    item.classList.add('jp-mod-hidden');
-  }
-  item.style.setProperty('--jp-rerrors-depth', String(depth));
-  // One line per frame: the kernel sends calls whole, on several lines
-  // when R deparses them so. The whole call shows on hover.
-  const label = frameLabel(frame);
-  const lines = label.split('\n');
-  const call = element(
-    'code',
-    'jp-RErrors-call',
-    lines.length > 1 ? `${lines[0].replace(/\s+$/, '')} …` : label
-  );
-  call.title = label;
-  item.appendChild(call);
-  const where = locationText(frame.location);
-  if (where) {
-    item.appendChild(element('span', 'jp-RErrors-location', where));
-  }
-  return item;
-}
-
-function renderBacktrace(data: IErrorData): HTMLElement {
-  const frames = data.frames;
-  const node = element('div', 'jp-RErrors-backtrace');
-
-  const header = element('div', 'jp-RErrors-backtraceHeader', 'Backtrace');
-  const toggle = element('button', 'jp-RErrors-toggle');
-  toggle.type = 'button';
-  header.appendChild(toggle);
-  node.appendChild(header);
-
-  const short = element('ol', 'jp-RErrors-frames');
-  for (const i of branch(frames)) {
-    short.appendChild(renderFrame(frames[i], 0));
-  }
-
-  const full = element('ol', 'jp-RErrors-frames jp-mod-tree');
-  const depth = depths(frames);
-  frames.forEach((frame, i) => full.appendChild(renderFrame(frame, depth[i])));
-  if ((data.frames_omitted ?? 0) > 0) {
-    full.appendChild(
-      element(
-        'li',
-        'jp-RErrors-omitted',
-        `… ${data.frames_omitted ?? 0} frames omitted`
-      )
-    );
-  }
-
-  // The toggle only when the full trace shows more than the branch.
-  const total = frames.length + (data.frames_omitted ?? 0);
-  if (short.childElementCount === total) {
-    toggle.hidden = true;
-  }
-
-  let expanded = false;
-  const update = () => {
-    short.hidden = expanded;
-    full.hidden = !expanded;
-    toggle.textContent = expanded
-      ? 'Show the branch'
-      : `Show all ${total} frames`;
-  };
-  toggle.addEventListener('click', () => {
-    expanded = !expanded;
-    update();
-  });
-  update();
-
-  node.append(short, full);
   return node;
 }
 
