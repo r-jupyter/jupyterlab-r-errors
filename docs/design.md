@@ -295,13 +295,21 @@ data.
 - It opens the `r-jupyter.errors` comm for each R kernel of a notebook or
   console, and again after a restart; turning the panel off in the
   settings closes them.
-- Layout: the message on the left, the backtrace on the right; stacked
+- Layout in 0.1.0: the message on the left, the backtrace on the right; stacked
   when the output area is narrow.
 - Text: each condition's line, `Error in outer(1):` or
   `Caused by error in inner():`, from its call and its place in the chain,
   then its message, bullets and footer, with cli's classes styled as
   JupyterLab styles code, values, paths and links: a `url` or `href` span is
   a link.
+- The backtrace is minimized at first, inside its panel: the message is what one
+  reads first, and most errors need no more. JupyterLab's own sidebar was the
+  alternative: it would show one error at a time, away from it.
+  - The button that opens it stays at the right edge, so a second click undoes the
+    first.
+  - The width is a share of the panel, from 20% to 80%. The last one chosen is that
+    of the next backtrace to open, until the page is loaded again. It isn't saved.
+  - When the panel is narrow, the backtrace opens below the message.
 - The backtrace: one tree of the frames (`src/tree.ts` has its rules, and
   `src/backtrace.ts` draws it).
   - Open at first: the way from the cell to each frame that raised an error. When

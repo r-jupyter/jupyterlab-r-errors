@@ -1,6 +1,6 @@
 /*
-    The panel of an R error: the message on the left, the backtrace on the
-    right, stacked when the output area is narrow.
+    The panel of an R error: the message, and the backtrace that opens on the
+    right, or below when the output area is narrow.
 
     See the JupyterLab Developer Guide for useful CSS Patterns:
     https://jupyterlab.readthedocs.io/en/stable/developer/css.html
@@ -24,9 +24,10 @@
 }
 
 .jp-RErrors {
+  container-type: inline-size;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 24px;
+  gap: 8px 12px;
   padding: 8px 12px;
   background: var(--jp-rendermime-error-background);
   color: var(--jp-content-font-color1);
@@ -96,8 +97,9 @@
 }
 
 .jp-RErrors-message {
-  flex: 1 1 28em;
+  flex: 1 1 0;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .jp-RErrors-condition + .jp-RErrors-condition {
@@ -166,11 +168,65 @@
   padding-left: 1.5em;
 }
 
-.jp-RErrors-backtrace {
-  flex: 1 1 24em;
+/* The backtrace, its border, and the strip at the edge that opens it. */
+.jp-RErrors-side {
+  display: flex;
+  flex: none;
   min-width: 0;
+}
+
+.jp-RErrors-side.jp-mod-open {
+  flex: 0 0 var(--jp-rerrors-share, 50%);
+}
+
+.jp-RErrors-side > [hidden] {
+  display: none;
+}
+
+.jp-RErrors-backtrace {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Wider than the line it shows, to be easy to take. */
+.jp-RErrors-splitter {
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
   border-left: 2px solid var(--jp-border-color2);
-  padding-left: 12px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.jp-RErrors-splitter:hover,
+.jp-RErrors-splitter:focus-visible {
+  border-left-color: var(--jp-brand-color1);
+  outline: none;
+}
+
+.jp-RErrors-button.jp-RErrors-toggle {
+  flex: none;
+  align-items: flex-start;
+  align-self: flex-start;
+  color: var(--jp-content-font-color2);
+}
+
+.jp-RErrors-side:not(.jp-mod-open) > .jp-RErrors-toggle {
+  align-self: stretch;
+  border-left: 2px solid var(--jp-border-color2);
+  border-radius: 0;
+  padding: 1px 2px 1px 6px;
+}
+
+/* Too narrow for both: the backtrace opens below the message. */
+@container (max-width: 40em) {
+  .jp-RErrors-side.jp-mod-open {
+    flex-basis: 100%;
+  }
+
+  .jp-RErrors-splitter {
+    display: none;
+  }
 }
 
 .jp-RErrors-backtraceHeader {

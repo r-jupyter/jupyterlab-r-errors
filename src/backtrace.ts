@@ -1,6 +1,6 @@
 /**
- * The backtrace of a panel: a tree of the frames, of which only the way to the
- * error is open at first.
+ * The backtrace of a panel: a strip at first, which opens a tree of the frames
+ * that can be resized. Only the way to the error is open in the tree at first.
  */
 
 import type { IErrorData } from './data';
@@ -13,6 +13,12 @@ import { allNodes, buildTree, hiddenFrames, lines, openAtFirst } from './tree';
 
 /** The depth after which the indentation stops growing. */
 const MAX_INDENT = 10;
+
+/** The share of the panel that the backtrace takes, in percent. */
+const SHARE = { default: 50, min: 20, max: 80, step: 5 };
+
+/** The share last chosen: the next backtrace to open takes it too. */
+let lastShare = SHARE.default;
 
 function plural(n: number, one: string): string {
   return `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -34,7 +40,10 @@ function setButton(node: HTMLButtonElement, name: Icon, label: string): void {
 
 class Backtrace {
   constructor(private readonly _data: IErrorData) {
-    this.node = element('div', 'jp-RErrors-backtrace');
+    this.node = element('div', 'jp-RErrors-side');
+    this._backtrace = element('div', 'jp-RErrors-backtrace');
+    this._toggle = button('toggle', () => this._show(this._backtrace.hidden));
+    this._splitter = this._createSplitter();
     const header = element('div', 'jp-RErrors-backtraceHeader');
     this._unfoldAll = button('unfoldAll', () => {
       this._open = new Set(allNodes(this._tree).map(node => node.key));
@@ -66,14 +75,14 @@ class Backtrace {
     this._list.setAttribute('role', 'tree');
     this._list.setAttribute('aria-label', 'Backtrace');
     this._list.addEventListener('click', event => this._onClick(event));
-    this._list.addEventListener('focusin', event => this._onFocus(event));
+    this.node.addEventListener('focusin', event => this._onFocus(event));
 
     this._tree = buildTree(_data.frames);
     this._open = openAtFirst(this._tree);
-    this.node.append(header, this._list);
+    this._backtrace.append(header, this._list);
     const omitted = _data.frames_omitted ?? 0;
     if (omitted > 0) {
-      this.node.append(
+      this._backtrace.append(
         element(
           'div',
           'jp-RErrors-omitted',
@@ -82,9 +91,77 @@ class Backtrace {
       );
     }
     this._draw();
+    // The button stays where it is, at the edge: a second click undoes the
+    // first.
+    this.node.append(this._splitter, this._backtrace, this._toggle);
+    this._show(false);
   }
 
   readonly node: HTMLElement;
+
+  /** Opens the backtrace, or leaves its strip only. */
+  private _show(open: boolean): void {
+    this._backtrace.hidden = !open;
+    this._splitter.hidden = !open;
+    this.node.classList.toggle('jp-mod-open', open);
+    const { frames, frames_omitted } = this._data;
+    const count = plural(frames.length + (frames_omitted ?? 0), 'frame');
+    setButton(
+      this._toggle,
+      open ? 'minimize' : 'show',
+      open ? 'Minimize the backtrace' : `Show the backtrace (${count})`
+    );
+    this._toggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      this._resize(lastShare);
+    }
+  }
+
+  private _resize(share: number): void {
+    this._share = Math.min(SHARE.max, Math.max(SHARE.min, share));
+    lastShare = this._share;
+    this.node.style.setProperty('--jp-rerrors-share', `${this._share}%`);
+    this._splitter.setAttribute(
+      'aria-valuenow',
+      String(Math.round(this._share))
+    );
+  }
+
+  /** The border of the backtrace, which resizes it. */
+  private _createSplitter(): HTMLElement {
+    const node = element('div', 'jp-RErrors-splitter');
+    node.tabIndex = 0;
+    node.title = 'Drag to resize, double-click to reset';
+    node.setAttribute('role', 'separator');
+    node.setAttribute('aria-orientation', 'vertical');
+    node.setAttribute('aria-label', 'Width of the backtrace');
+    node.setAttribute('aria-valuemin', String(SHARE.min));
+    node.setAttribute('aria-valuemax', String(SHARE.max));
+
+    node.addEventListener('pointerdown', event => {
+      if (event.button !== 0) {
+        return;
+      }
+      // Not a selection of text.
+      event.preventDefault();
+      const { clientX } = event;
+      const share = this._share;
+      // What the shares are of: the panel, without its padding.
+      const total = (100 * this.node.getBoundingClientRect().width) / share;
+      const move = (to: PointerEvent) =>
+        this._resize(share + (100 * (clientX - to.clientX)) / total);
+      const stop = () => {
+        node.removeEventListener('pointermove', move);
+        node.removeEventListener('lostpointercapture', stop);
+      };
+      node.addEventListener('pointermove', move);
+      // Comes when the button is released, or the drag is interrupted.
+      node.addEventListener('lostpointercapture', stop);
+      node.setPointerCapture(event.pointerId);
+    });
+    node.addEventListener('dblclick', () => this._resize(SHARE.default));
+    return node;
+  }
 
   private _draw(): void {
     const focused = this._list.contains(document.activeElement);
@@ -245,7 +322,7 @@ class Backtrace {
   }
 
   /**
-   * Follows the focus, and takes the keys of the tree while it is there. The
+   * Follows the focus, and takes the keys of the backtrace while it is there. The
    * notebook listens to keys from the document, before they come to outputs:
    * these are taken on the window, before that. Others are the notebook's.
    */
@@ -262,23 +339,43 @@ class Backtrace {
   }
 
   private readonly _onKey = (event: KeyboardEvent): void => {
-    if (!this._list.contains(document.activeElement)) {
+    const active = document.activeElement;
+    if (!active || !this.node.contains(active)) {
       window.removeEventListener('keydown', this._onKey, true);
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
       return;
     }
+    const keys = this._list.contains(active)
+      ? this._treeKeys()
+      : active === this._splitter
+        ? {
+            ArrowLeft: () => this._resize(this._share + SHARE.step),
+            ArrowRight: () => this._resize(this._share - SHARE.step)
+          }
+        : active instanceof HTMLButtonElement
+          ? { Enter: () => active.click(), ' ': () => active.click() }
+          : {};
+    const action = Object.entries(keys).find(([key]) => key === event.key);
+    if (action) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      action[1]();
+    }
+  };
+
+  private _treeKeys(): Record<string, () => void> {
     const index = this._lines.findIndex(
       line => line.node.key === this._current
     );
     const line = this._lines[index];
     if (!line) {
-      return;
+      return {};
     }
     const { node, open } = line;
     const go = (to: ILine | undefined) => this._focus(to?.node.key ?? null);
-    const keys: Record<string, () => void> = {
+    return {
       ArrowDown: () => go(this._lines[index + 1]),
       ArrowUp: () => go(this._lines[index - 1]),
       Home: () => go(this._lines[0]),
@@ -305,12 +402,7 @@ class Backtrace {
         }
       }
     };
-    if (Object.prototype.hasOwnProperty.call(keys, event.key)) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      keys[event.key]();
-    }
-  };
+  }
 
   private _tree: INode[];
   private _open: Set<string>;
@@ -320,13 +412,17 @@ class Backtrace {
   /** The calls that show whole. */
   private readonly _whole = new Set<string>();
   private _hidden = false;
+  private _share = SHARE.default;
+  private readonly _backtrace: HTMLElement;
+  private readonly _toggle: HTMLButtonElement;
+  private readonly _splitter: HTMLElement;
   private readonly _list: HTMLUListElement;
   private readonly _unfoldAll: HTMLButtonElement;
   private readonly _foldBack: HTMLButtonElement;
   private readonly _showHidden: HTMLButtonElement;
 }
 
-/** The backtrace of an error, which has frames. */
+/** The backtrace of an error, which has frames, minimized. */
 export function renderBacktrace(data: IErrorData): HTMLElement {
   return new Backtrace(data).node;
 }

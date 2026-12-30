@@ -33,6 +33,58 @@ const press = (key: string, init: KeyboardEventInit = {}) => {
 };
 const focused = () => document.activeElement!.textContent;
 
+describe('the strip', () => {
+  const backtrace = () =>
+    node.querySelector<HTMLElement>('.jp-RErrors-backtrace')!;
+  const splitter = () =>
+    node.querySelector<HTMLElement>('.jp-RErrors-splitter')!;
+  const share = () => splitter().getAttribute('aria-valuenow');
+
+  it('opens and minimizes the backtrace', () => {
+    render(error('ggplot'));
+    const { frames } = error('ggplot');
+    expect(backtrace().hidden).toBe(true);
+    expect(splitter().hidden).toBe(true);
+    expect(button('toggle').title).toBe(
+      `Show the backtrace (${frames.length} frames)`
+    );
+    button('toggle').click();
+    expect(backtrace().hidden).toBe(false);
+    expect(splitter().hidden).toBe(false);
+    expect(button('toggle').getAttribute('aria-expanded')).toBe('true');
+    button('toggle').click();
+    expect(backtrace().hidden).toBe(true);
+  });
+
+  it('works with the keyboard, before the notebook', () => {
+    render(error('rethrow'));
+    button('toggle').focus();
+    expect(press('Enter').defaultPrevented).toBe(true);
+    expect(backtrace().hidden).toBe(false);
+    press(' ');
+    expect(backtrace().hidden).toBe(true);
+  });
+
+  it('is resized within bounds, and the next one opens as wide', () => {
+    render(error('rethrow'));
+    button('toggle').click();
+    expect(share()).toBe('50');
+    splitter().focus();
+    press('ArrowLeft');
+    expect(share()).toBe('55');
+    for (let i = 0; i < 20; i++) {
+      press('ArrowRight');
+    }
+    expect(share()).toBe('20');
+
+    render(error('ggplot'));
+    button('toggle').click();
+    expect(share()).toBe('20');
+    splitter().dispatchEvent(new MouseEvent('dblclick'));
+    expect(share()).toBe('50');
+  });
+});
+
 describe('the tree, with the mouse', () => {
   it('folds and unfolds a frame', () => {
     render(error('rethrow'));

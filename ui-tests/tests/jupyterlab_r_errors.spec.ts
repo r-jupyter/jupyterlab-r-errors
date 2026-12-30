@@ -234,6 +234,27 @@ test('the backtrace folds, with the mouse and the keyboard', async ({
 
   const backtrace = page.locator('.jp-RErrors-backtrace');
   const frames = backtrace.locator('.jp-RErrors-frame');
+  // Minimized at first. Enter is the button's here, not the notebook's.
+  const toggle = page.locator('.jp-RErrors-toggle');
+  await expect(toggle).toBeVisible();
+  await expect(backtrace).toBeHidden();
+  await toggle.focus();
+  await page.keyboard.press('Enter');
+  await expect(backtrace).toBeVisible();
+  await toggle.click();
+  await expect(backtrace).toBeHidden();
+  await toggle.click();
+
+  // Its border follows the mouse.
+  const splitter = page.locator('.jp-RErrors-splitter');
+  const from = (await splitter.boundingBox())!;
+  await page.mouse.move(from.x + 4, from.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(from.x - 96, from.y + 10, { steps: 4 });
+  await page.mouse.up();
+  await page.mouse.move(from.x + 50, from.y + 10);
+  const to = (await splitter.boundingBox())!;
+  expect(Math.abs(from.x - 100 - to.x)).toBeLessThan(3);
   const fetch = frames.filter({ hasText: 'try_fetch' });
   await expect(fetch).toHaveAttribute('aria-expanded', 'false');
   const first = await frames.count();
@@ -267,6 +288,9 @@ test('the backtrace folds, with the mouse and the keyboard', async ({
     .poll(async () => (await active())[0], { timeout: 10000 })
     .toBe(1);
 
+  // The cell ran again: its new panel is minimized.
+  await expect(backtrace).toBeHidden();
+  await toggle.click();
   await backtrace.getByRole('button', { name: /hidden frame/ }).click();
   await expect(backtrace.locator('.jp-mod-hidden').first()).toBeVisible();
 });

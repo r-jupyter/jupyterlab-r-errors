@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- The backtrace is minimized at first, to a strip at the right edge of the panel. A
+  click opens it, and its border can be dragged to resize it.
 - The backtrace is one tree that folds, with the mouse or the keyboard. Only the
   way to the error is open at first. It replaces the short backtrace and the list
   of all the frames.
