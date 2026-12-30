@@ -294,3 +294,59 @@ test('the backtrace folds, with the mouse and the keyboard', async ({
   await backtrace.getByRole('button', { name: /hidden frame/ }).click();
   await expect(backtrace.locator('.jp-mod-hidden').first()).toBeVisible();
 });
+
+/** An error with many frames. */
+const LONG =
+  KERNEL === 'xr'
+    ? 'r <- function(n) if (n == 0) stop("deep") else r(n - 1)\nr(30)'
+    : [
+        'from IPython.display import display',
+        'def frame(call, parent, error=False):',
+        '    return {"call": call, "parent": parent, "error": error,',
+        '            "visible": True, "namespace": None, "scope": None,',
+        '            "location": None}',
+        'condition = {"class": [], "call": None, "location": None,',
+        '             "message": [{"text": "deep"}], "bullets": [], "footer": []}',
+        'display({"application/vnd.r-jupyter.error+json": {',
+        '    "version": 1, "ename": "ValueError", "evalue": "deep",',
+        '    "conditions": [condition], "frames_omitted": 0,',
+        '    "frames": [frame("r(n - 1)", i) for i in range(31)]',
+        '        + [frame("stop()", 31, error=True)]}}, raw=True)',
+        'raise ValueError("deep")'
+      ].join('\n');
+
+test('the search takes what is typed, not the notebook', async ({ page }) => {
+  await page.goto();
+  await page.notebook.createNew(undefined, { kernel: KERNEL });
+  // The extension tells the kernel that it shows errors.
+  await page.waitForTimeout(1500);
+  await page.evaluate(source => {
+    const { widgets } = (window as any).jupyterapp.shell.currentWidget.content;
+    widgets[0].model.sharedModel.setSource(source);
+  }, LONG);
+  await page.notebook.selectCells(0);
+  await page.keyboard.press('Control+Enter');
+  await page.locator('.jp-RErrors-toggle').click();
+
+  const frames = page.locator('.jp-RErrors-frame');
+  const field = page.getByRole('searchbox', { name: 'Search the frames' });
+  await page.getByRole('button', { name: 'Search the frames' }).click();
+  await expect(field).toBeFocused();
+  // Shortcuts of the notebook: add cells, delete them, change their type.
+  await page.keyboard.type('abmyddX');
+  await expect(field).toHaveValue('abmyddX');
+  await expect(frames).toHaveCount(0);
+  await expect(page.locator('.jp-Notebook .jp-Cell')).toHaveCount(1);
+  await expect(page.locator('.jp-Notebook .jp-CodeCell')).toHaveCount(1);
+
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('stop');
+  await expect(field).toHaveValue('stop');
+  await expect(page.locator('.jp-RErrors-count')).toHaveText(/^1 of 3\d$/);
+  await expect(frames).toHaveCount(3);
+  await page.keyboard.press('ArrowDown');
+  await expect(frames.nth(2)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(field).toBeHidden();
+  await expect(frames.filter({ hasText: 'stop' })).toBeFocused();
+});

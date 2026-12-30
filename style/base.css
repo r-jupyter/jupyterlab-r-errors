@@ -260,6 +260,30 @@
   cursor: pointer;
 }
 
+.jp-RErrors-field {
+  flex: 0 1 16em;
+  min-width: 6em;
+  box-sizing: border-box;
+  border: 1px solid var(--jp-border-color1);
+  border-radius: var(--jp-border-radius);
+  background: var(--jp-layout-color1);
+  padding: 0 4px;
+  color: var(--jp-content-font-color1);
+  font: inherit;
+  font-weight: normal;
+}
+
+.jp-RErrors-field:focus {
+  border-color: var(--jp-brand-color1);
+  outline: none;
+}
+
+.jp-RErrors-count {
+  font-weight: normal;
+}
+
+.jp-RErrors-field[hidden],
+.jp-RErrors-count[hidden],
 .jp-RErrors-button[hidden] {
   display: none;
 }
@@ -357,6 +381,17 @@
 
 .jp-RErrors-frame.jp-mod-hidden {
   opacity: 0.6;
+}
+
+/* What a search finds, and the frames that lead to it. */
+.jp-RErrors-found {
+  border-radius: 2px;
+  background: rgb(255 179 0 / 35%);
+  color: inherit;
+}
+
+.jp-RErrors-frame.jp-mod-context {
+  opacity: 0.5;
 }
 
 .jp-RErrors-omitted {

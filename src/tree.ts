@@ -172,21 +172,27 @@ export function openAtFirst(tree: INode[]): Set<string> {
   return open;
 }
 
-/** The lines that show, given what is open. */
+/** The lines that show, given what is open, among those to keep if any. */
 export function lines(
   nodes: INode[],
   open: ReadonlySet<string>,
+  keep: ReadonlySet<string> | null = null,
   depth = 0
 ): ILine[] {
-  return nodes.reduce<ILine[]>((out, node, i) => {
-    const isOpen = node.children.length ? open.has(node.key) : null;
+  const kept = (all: INode[]) =>
+    keep ? all.filter(node => keep.has(node.key)) : all;
+  const siblings = kept(nodes);
+  return siblings.reduce<ILine[]>((out, node, i) => {
+    const isOpen = kept(node.children).length ? open.has(node.key) : null;
     out.push({
       node,
       depth,
       open: isOpen,
       position: i + 1,
-      siblings: nodes.length
+      siblings: siblings.length
     });
-    return isOpen ? out.concat(lines(node.children, open, depth + 1)) : out;
+    return isOpen
+      ? out.concat(lines(node.children, open, keep, depth + 1))
+      : out;
   }, []);
 }

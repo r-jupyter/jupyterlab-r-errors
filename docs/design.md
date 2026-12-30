@@ -328,6 +328,11 @@ data.
   - Icons unfold all, fold back to the error, and show the hidden frames, with a
     tooltip and a label for screen readers.
   - What is folded isn't saved.
+- The search (`src/search.ts` has its rules), for backtraces of 15 frames or more.
+  - It looks in the call, the package and the place of all the frames, hidden ones
+    too. A frame matches when it has all the words. Those that lead to it stay, faded.
+  - Escape goes back to the whole tree. The frame one went to stays in view.
+  - The field takes what is typed before the notebook, where "dd" deletes the cell.
 - Locations: `In [12], line 3` links to that cell and line, opening the
   file editor for `file` locations. Cells whose execution count is no
   longer in the notebook are shown without a link.
