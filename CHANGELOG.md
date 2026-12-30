@@ -4,6 +4,7 @@
 
 ## Unreleased
 
+- A red border on the left of the panel replaces the red background.
 - The backtrace is minimized at first, to a strip at the right edge of the panel. A
   click opens it, and its border can be dragged to resize it.
 - The backtrace is one tree that folds, with the mouse or the keyboard. Only the

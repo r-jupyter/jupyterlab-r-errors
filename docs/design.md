@@ -302,6 +302,8 @@ data.
   then its message, bullets and footer, with cli's classes styled as
   JupyterLab styles code, values, paths and links: a `url` or `href` span is
   a link.
+- A thick red border on the left tells an error, rather than JupyterLab's red
+  background: it is less intrusive, and leaves cli's colours readable.
 - The backtrace is minimized at first, inside its panel: the message is what one
   reads first, and most errors need no more. JupyterLab's own sidebar was the
   alternative: it would show one error at a time, away from it.

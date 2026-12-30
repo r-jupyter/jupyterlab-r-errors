@@ -14,8 +14,8 @@
 /* The text of an error whose panel can't be drawn. */
 .jp-RErrors-plainText {
   margin: 0;
-  padding: 8px 12px;
-  background: var(--jp-rendermime-error-background);
+  padding: 4px 12px;
+  border-left: 4px solid var(--jp-error-color1);
   color: var(--jp-content-font-color1);
   font-family: var(--jp-code-font-family);
   font-size: var(--jp-code-font-size);
@@ -28,8 +28,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;
-  padding: 8px 12px;
-  background: var(--jp-rendermime-error-background);
+  padding: 4px 12px;
+  border-left: 4px solid var(--jp-error-color1);
   color: var(--jp-content-font-color1);
   font-family: var(--jp-code-font-family);
   font-size: var(--jp-code-font-size);
