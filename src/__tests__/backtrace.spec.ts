@@ -221,3 +221,104 @@ describe('the tree, with the keyboard', () => {
     document.removeEventListener('keydown', listen, true);
   });
 });
+
+describe('the search', () => {
+  const field = () =>
+    node.querySelector<HTMLInputElement>('.jp-RErrors-field')!;
+  const count = () => node.querySelector('.jp-RErrors-count')!.textContent;
+  const type = (text: string) => {
+    field().value = text;
+    field().dispatchEvent(new Event('input', { bubbles: true }));
+  };
+  const start = (name: string) => {
+    render(error(name));
+    button('toggle').click();
+    button('search').click();
+  };
+
+  it('is for long backtraces', () => {
+    render(error('rethrow'));
+    expect(button('search').hidden).toBe(true);
+    render(error('ggplot'));
+    expect(button('search').hidden).toBe(false);
+    expect(field().hidden).toBe(true);
+    button('search').click();
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('filters, counts and marks', () => {
+    start('recursion');
+    const total = error('recursion').frames.length;
+    type('stop');
+    expect(count()).toBe(`1 of ${total}`);
+    expect(items()).toHaveLength(3);
+    expect(node.querySelectorAll('.jp-mod-context')).toHaveLength(2);
+    expect(node.querySelector('mark')!.textContent).toBe('stop');
+    expect(button('unfoldAll').hidden).toBe(true);
+    type('nothing has this');
+    expect(count()).toBe(`0 of ${total}`);
+    expect(items()).toHaveLength(0);
+    type('');
+    expect(count()).toBe('');
+    expect(items()).toHaveLength(4);
+  });
+
+  it('closes with Escape, as it was', () => {
+    start('ggplot');
+    const before = items().map(({ textContent }) => textContent);
+    type('trycatch');
+    expect(press('Escape').defaultPrevented).toBe(true);
+    expect(field().hidden).toBe(true);
+    expect(document.activeElement).toBe(button('search'));
+    expect(items().map(({ textContent }) => textContent)).toEqual(before);
+    expect(button('unfoldAll').hidden).toBe(false);
+  });
+
+  it('keeps the frame that the user went to in view', () => {
+    start('ggplot');
+    type('tryCatchOne');
+    press('ArrowDown');
+    expect(focused()).toContain('tryCatchOne');
+    press('Escape');
+    expect(focused()).toContain('tryCatchOne');
+    expect(node.querySelector('mark')).toBeNull();
+    expect(items().length).toBeGreaterThan(12);
+  });
+
+  it('shows hidden frames, after going to one', () => {
+    start('ggplot');
+    const hidden = error('ggplot').frames.find(({ visible }) => !visible)!;
+    type(hidden.call.split('(')[0]);
+    const target = node.querySelector<HTMLElement>(
+      '.jp-mod-hidden:not(.jp-mod-context)'
+    )!;
+    const { key } = target.dataset;
+    target.focus();
+    press('Escape');
+    expect((document.activeElement as HTMLElement).dataset.key).toBe(key);
+    expect(button('showHidden').title).toContain('Hide');
+  });
+
+  it('goes back to the field from the first line', () => {
+    start('recursion');
+    type('stop');
+    press('Enter');
+    press('Home');
+    press('ArrowUp');
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('keeps what is typed from the notebook', () => {
+    start('ggplot');
+    const heard: string[] = [];
+    const listen = (event: KeyboardEvent) => heard.push(event.key);
+    document.addEventListener('keydown', listen, true);
+    expect(press('d').defaultPrevented).toBe(false);
+    press('D', { shiftKey: true });
+    press('a', { ctrlKey: true });
+    expect(heard).toEqual([]);
+    press('s', { ctrlKey: true });
+    expect(heard).toEqual(['s']);
+    document.removeEventListener('keydown', listen, true);
+  });
+});

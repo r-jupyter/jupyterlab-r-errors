@@ -26,11 +26,16 @@ says how to read them.
 - **Nothing is lost:** icons next to the title unfold the whole tree, fold it back
   to the error, and show the frames that rlang hides, faded. The many calls of a
   function by itself are in one line.
+- **A search for long backtraces:** from 15 frames, a magnifier opens a field that
+  finds frames by function, package or file, folded and hidden ones too. Escape
+  closes it, and stays at the frame you went to.
 - **Code to click:** with
   [jupyterlab-r-run](https://github.com/r-jupyter/jupyterlab-r-run), the code
   that an error says to run, from cli's `{.run pkg::fun()}`, is a link.
 
 ![The backtrace of the dplyr error, all unfolded](docs/images/full-backtrace.png)
+
+![A search for aes in the backtrace of a ggplot2 error: 7 of 20 frames match, and those that lead to them are faded](docs/images/search.png)
 
 Without the extension, the same notebook shows the errors as R's console prints
 them:

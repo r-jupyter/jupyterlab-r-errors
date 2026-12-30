@@ -8,8 +8,17 @@ import { element } from './dom';
 import type { Icon } from './icons';
 import { icon } from './icons';
 import { frameLabel, locationText } from './labels';
+import type { IFound } from './search';
+import { SEARCH_FROM, search, searchWords, splitWords } from './search';
 import type { ILine, INode } from './tree';
-import { allNodes, buildTree, hiddenFrames, lines, openAtFirst } from './tree';
+import {
+  allNodes,
+  buildTree,
+  hiddenFrames,
+  lines,
+  openAtFirst,
+  openPath
+} from './tree';
 
 /** The depth after which the indentation stops growing. */
 const MAX_INDENT = 10;
@@ -38,6 +47,24 @@ function setButton(node: HTMLButtonElement, name: Icon, label: string): void {
   node.setAttribute('aria-label', label);
 }
 
+/** A text, in which the words of a search are marked. */
+function marked(node: HTMLElement, text: string, words: string[]): void {
+  splitWords(text, words).forEach((part, i) =>
+    node.append(i % 2 ? element('mark', 'jp-RErrors-found', part) : part)
+  );
+}
+
+/** A search under way. */
+interface ISearch extends IFound {
+  words: string[];
+  /** What is open in what it finds: all of it, at first. */
+  open: Set<string>;
+  /** The line that Tab went to before the search. */
+  before: string | null;
+  /** The line that the user went to, to come back to. */
+  visited: string | null;
+}
+
 class Backtrace {
   constructor(private readonly _data: IErrorData) {
     this.node = element('div', 'jp-RErrors-side');
@@ -64,8 +91,19 @@ class Backtrace {
       openAtFirst(this._tree).forEach(key => this._open.add(key));
       this._draw();
     });
+    this._searchButton = button('search', () =>
+      this._field.hidden ? this._openSearch() : this._closeSearch()
+    );
+    this._searchButton.hidden = _data.frames.length < SEARCH_FROM;
+    this._field = this._createField();
+    this._count = element('span', 'jp-RErrors-count');
+    this._count.setAttribute('role', 'status');
+    this._showField(false);
     header.append(
       element('span', undefined, 'Backtrace'),
+      this._searchButton,
+      this._field,
+      this._count,
       this._unfoldAll,
       this._foldBack,
       this._showHidden
@@ -163,11 +201,96 @@ class Backtrace {
     return node;
   }
 
+  private _createField(): HTMLInputElement {
+    const node = element('input', 'jp-RErrors-field');
+    node.type = 'text';
+    node.placeholder = 'Function, package or file';
+    node.spellcheck = false;
+    node.autocomplete = 'off';
+    node.setAttribute('role', 'searchbox');
+    node.setAttribute('aria-label', 'Search the frames');
+    node.addEventListener('input', () => this._find());
+    return node;
+  }
+
+  private _showField(show: boolean): void {
+    this._field.hidden = !show;
+    this._count.hidden = !show;
+    this._searchButton.setAttribute('aria-expanded', String(show));
+    setButton(
+      this._searchButton,
+      'search',
+      show ? 'Close the search' : 'Search the frames'
+    );
+  }
+
+  private _openSearch(): void {
+    this._showField(true);
+    this._field.focus();
+  }
+
+  /** Shows what matches the field, or everything when it is empty. */
+  private _find(): void {
+    const before = this._search ? this._search.before : this._current;
+    const words = searchWords(this._field.value);
+    if (words.length) {
+      const found = search(this._data.frames, words);
+      this._search = {
+        ...found,
+        words,
+        open: new Set(found.keep),
+        before,
+        visited: null
+      };
+      this._current = found.matches.values().next().value ?? null;
+      this._count.textContent = `${found.matches.size} of ${this._data.frames.length}`;
+    } else {
+      this._search = null;
+      this._current = before;
+      this._count.textContent = '';
+    }
+    this._draw();
+  }
+
+  /**
+   * Goes back to the whole tree. The frame the user went to stays in view,
+   * with the way to it open: a search is also a way to go somewhere.
+   */
+  private _closeSearch(): void {
+    const inTree = this._list.contains(document.activeElement);
+    const visited = this._search?.visited ?? null;
+    if (this._search) {
+      const { before, tree } = this._search;
+      this._search = null;
+      this._current = visited ?? before;
+      const frame = allNodes(tree).find(({ key }) => key === visited)?.frame;
+      if (frame && !frame.visible && !this._hidden) {
+        this._hidden = true;
+        this._tree = buildTree(this._data.frames, true);
+        openAtFirst(this._tree).forEach(key => this._open.add(key));
+      }
+      const node = allNodes(this._tree).find(({ key }) => key === visited);
+      if (node) {
+        openPath(node, this._open);
+      }
+    }
+    this._field.value = '';
+    this._count.textContent = '';
+    this._showField(false);
+    this._draw();
+    if (!inTree) {
+      this._searchButton.focus();
+    }
+  }
+
   private _draw(): void {
+    const tree = this._search?.tree ?? this._tree;
     const focused = this._list.contains(document.activeElement);
-    this._lines = lines(this._tree, this._open);
+    this._lines = this._search
+      ? lines(tree, this._search.open, this._search.keep)
+      : lines(tree, this._open);
     // The line that Tab goes to: the same one, or the nearest that shows.
-    let node = allNodes(this._tree).find(({ key }) => key === this._current);
+    let node = allNodes(tree).find(({ key }) => key === this._current);
     while (node && !this._lines.some(line => line.node === node)) {
       node = node.parent ?? undefined;
     }
@@ -181,6 +304,13 @@ class Backtrace {
       this._focus(this._current);
     }
 
+    if (this._search) {
+      // These are about the whole tree.
+      this._unfoldAll.hidden = true;
+      this._foldBack.hidden = true;
+      this._showHidden.hidden = true;
+      return;
+    }
     const parents = allNodes(this._tree).filter(({ children }) =>
       Boolean(children.length)
     );
@@ -236,16 +366,22 @@ class Backtrace {
 
     item.classList.toggle('jp-mod-error', frame.error);
     item.classList.toggle('jp-mod-hidden', !frame.visible);
+    const words = this._search?.words ?? [];
+    item.classList.toggle(
+      'jp-mod-context',
+      Boolean(this._search && !this._search.matches.has(node.key))
+    );
     // One line per frame, until it is asked for whole: the kernel sends calls
     // whole, on several lines when R deparses them so.
     const label = frameLabel(frame);
     const whole = this._whole.has(node.key);
     item.classList.toggle('jp-mod-whole', whole);
     const [first, ...rest] = label.split('\n');
-    const call = element(
-      'code',
-      'jp-RErrors-call',
-      whole || !rest.length ? label : `${first.replace(/\s+$/, '')} …`
+    const call = element('code', 'jp-RErrors-call');
+    marked(
+      call,
+      whole || !rest.length ? label : `${first.replace(/\s+$/, '')} …`,
+      words
     );
     if (!whole) {
       call.title = label;
@@ -258,7 +394,9 @@ class Backtrace {
     }
     const where = locationText(frame.location);
     if (where) {
-      item.appendChild(element('span', 'jp-RErrors-location', where));
+      const place = element('span', 'jp-RErrors-location');
+      marked(place, where, words);
+      item.appendChild(place);
     }
     return item;
   }
@@ -296,11 +434,12 @@ class Backtrace {
   }
 
   private _setOpen(node: INode, open: boolean, below = false): void {
+    const all = this._search?.open ?? this._open;
     for (const { key } of below ? allNodes([node]) : [node]) {
       if (open) {
-        this._open.add(key);
+        all.add(key);
       } else {
-        this._open.delete(key);
+        all.delete(key);
       }
     }
     this._draw();
@@ -330,6 +469,9 @@ class Backtrace {
     const line = this._lineAt(event.target);
     if (line) {
       this._current = line.node.key;
+      if (this._search) {
+        this._search.visited = this._current;
+      }
       for (const item of Array.from(this._list.children) as HTMLElement[]) {
         item.tabIndex = item.dataset.key === this._current ? 0 : -1;
       }
@@ -342,6 +484,10 @@ class Backtrace {
     const active = document.activeElement;
     if (!active || !this.node.contains(active)) {
       window.removeEventListener('keydown', this._onKey, true);
+      return;
+    }
+    if (active === this._field) {
+      this._onFieldKey(event);
       return;
     }
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
@@ -365,6 +511,28 @@ class Backtrace {
     }
   };
 
+  /**
+   * The field has what is typed in it, which would be shortcuts of the notebook:
+   * "dd" deletes the cell. Others with Ctrl or Cmd are the notebook's, but
+   * those that edit text.
+   */
+  private _onFieldKey(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && !/^[acvxyz]$/i.test(event.key)) {
+      return;
+    }
+    event.stopImmediatePropagation();
+    if (event.isComposing) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this._closeSearch();
+    } else if (event.key === 'ArrowDown' || event.key === 'Enter') {
+      event.preventDefault();
+      this._focus(this._current);
+    }
+  }
+
   private _treeKeys(): Record<string, () => void> {
     const index = this._lines.findIndex(
       line => line.node.key === this._current
@@ -377,7 +545,13 @@ class Backtrace {
     const go = (to: ILine | undefined) => this._focus(to?.node.key ?? null);
     return {
       ArrowDown: () => go(this._lines[index + 1]),
-      ArrowUp: () => go(this._lines[index - 1]),
+      ArrowUp: () => {
+        if (index === 0 && !this._field.hidden) {
+          this._field.focus();
+        } else {
+          go(this._lines[index - 1]);
+        }
+      },
       Home: () => go(this._lines[0]),
       End: () => go(this._lines[this._lines.length - 1]),
       ArrowRight: () => {
@@ -394,6 +568,7 @@ class Backtrace {
           this._focus(node.parent.key);
         }
       },
+      ...(this._field.hidden ? {} : { Escape: () => this._closeSearch() }),
       Enter: () => {
         if (node.frame) {
           this._toggleWhole(node);
@@ -412,6 +587,10 @@ class Backtrace {
   /** The calls that show whole. */
   private readonly _whole = new Set<string>();
   private _hidden = false;
+  private _search: ISearch | null = null;
+  private readonly _searchButton: HTMLButtonElement;
+  private readonly _field: HTMLInputElement;
+  private readonly _count: HTMLElement;
   private _share = SHARE.default;
   private readonly _backtrace: HTMLElement;
   private readonly _toggle: HTMLButtonElement;

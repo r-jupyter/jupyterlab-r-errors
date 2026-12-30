@@ -10,6 +10,7 @@
 - The backtrace is one tree that folds, with the mouse or the keyboard. Only the
   way to the error is open at first. It replaces the short backtrace and the list
   of all the frames.
+- A search finds frames in a long backtrace, by function, package or file.
 - The backtrace isn't empty any more for errors raised again from a handler, such as
   those of ggplot2.
 - The calls of a function by itself are in one line.

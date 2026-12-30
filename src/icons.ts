@@ -7,6 +7,7 @@ const PATHS = {
   caret: '<path d="M6 4l4 4-4 4z" fill="currentColor"/>',
   unfoldAll: '<path d="M4.5 6L8 2.5 11.5 6M4.5 10L8 13.5l3.5-3.5"/>',
   foldBack: '<path d="M4.5 2.5L8 6l3.5-3.5M4.5 13.5L8 10l3.5 3.5"/>',
+  search: '<circle cx="7" cy="7" r="4"/><path d="M10 10l3.5 3.5"/>',
   show: '<path d="M10 3.5L5.5 8l4.5 4.5"/>',
   minimize: '<path d="M6 3.5L10.5 8 6 12.5"/>',
   eye: '<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
