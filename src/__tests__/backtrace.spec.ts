@@ -197,6 +197,18 @@ describe('the tree, with the keyboard', () => {
     expect(focused()).toContain('f()');
   });
 
+  it('goes to the code with Space', () => {
+    render(error('rethrow'));
+    const clicked: (string | null)[] = [];
+    node.addEventListener('click', event =>
+      clicked.push((event.target as HTMLElement).textContent)
+    );
+    items()[0].focus();
+    expect(press(' ').defaultPrevented).toBe(true);
+    expect(clicked).toEqual([expect.stringMatching(/^In \[\d+\], line \d+$/)]);
+    expect(items()).toHaveLength(3);
+  });
+
   it('keeps the focus on the nearest line when its own is folded', () => {
     render(error('rethrow'));
     items()[2].focus();

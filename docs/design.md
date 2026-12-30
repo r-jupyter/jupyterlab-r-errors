@@ -333,9 +333,18 @@ data.
     too. A frame matches when it has all the words. Those that lead to it stay, faded.
   - Escape goes back to the whole tree. The frame one went to stays in view.
   - The field takes what is typed before the notebook, where "dd" deletes the cell.
-- Locations: `In [12], line 3` links to that cell and line, opening the
-  file editor for `file` locations. Cells whose execution count is no
-  longer in the notebook are shown without a link.
+- Locations, in notebooks (`src/goto.ts`): `In [12], line 3` leads to that cell and
+  line, and `helper.R:3` opens the file there.
+  - The cell is looked for on the click, by its execution count. When several have it,
+    from earlier kernels, it is the nearest one above the error, then below.
+  - The cursor goes to the line, which flashes. The line isn't selected: the next key
+    would replace it.
+  - What can't be reached says so, next to it: the cell is no longer in the notebook,
+    or the file isn't found, or is out of the server's folder. A cell edited since it
+    ran says that too, as its lines may have moved.
+  - Relative paths start from the notebook's folder, where the kernel starts. After
+    `setwd()`, the file isn't found.
+  - In consoles, places are text.
 - Settings (later): turn the panel off (show the `error` output), and choose what
   is folded by default.
 - Theme: JupyterLab's CSS variables, for light and dark themes.
@@ -358,7 +367,7 @@ The first release follows xeus-r 1.0.0 closely, and does little:
 - Jest tests on sample data from real errors.
 - Released on conda-forge. Not on PyPI or npm for now.
 
-Later: clickable locations (jupyter-xeus/xeus-r#335), settings.
+Later: settings.
 
 The data format is the part to get right first: the kernel ships it, and it
 cannot change within version 1, though fields can be added. The extension
@@ -370,4 +379,4 @@ ignores fields it does not know.
 2. The kernel side in xeus-r, before 1.0.0: the comm target, the data and
    the option.
 3. The extension's first release, against sample data and then the kernel.
-4. Later: clickable locations, settings, conda-forge.
+4. Later: settings.

@@ -21,6 +21,7 @@ import {
   MIME_TYPE
 } from './data';
 import type { IErrorData } from './data';
+import { linkPlaces } from './goto';
 import { renderError, renderPlainText } from './render';
 import { replaceErrorOutput } from './replace';
 import { linkRunCode, RUN_PLUGIN } from './run';
@@ -47,7 +48,10 @@ function drawPanel(data: IErrorData, runLinks: boolean): HTMLElement | null {
  */
 class RenderedRError extends Widget implements IRenderMime.IRenderer {
   /** `runLinks` tells whether something handles links that run code. */
-  constructor(private readonly _runLinks: () => boolean) {
+  constructor(
+    private readonly _runLinks: () => boolean,
+    private readonly _link: (source: Widget) => void
+  ) {
     super();
   }
 
@@ -90,6 +94,9 @@ class RenderedRError extends Widget implements IRenderMime.IRenderer {
 
   /** Once rendered and in an output area, whichever comes last. */
   private _replace(): void {
+    if (this.isAttached) {
+      this._link(this);
+    }
     this._replaced?.dispose();
     this._replaced =
       this._data !== null && this.isAttached
@@ -103,12 +110,13 @@ class RenderedRError extends Widget implements IRenderMime.IRenderer {
 }
 
 const rendererFactory = (
-  runLinks: () => boolean
+  runLinks: () => boolean,
+  link: (source: Widget) => void
 ): IRenderMime.IRendererFactory => ({
   safe: true,
   mimeTypes: [MIME_TYPE],
   defaultRank: 50,
-  createRenderer: () => new RenderedRError(runLinks)
+  createRenderer: () => new RenderedRError(runLinks, link)
 });
 
 const plugin: JupyterFrontEndPlugin<void> = {
@@ -127,7 +135,12 @@ const plugin: JupyterFrontEndPlugin<void> = {
       'JupyterLab extension @r-jupyter/jupyterlab-errors is activated!'
     );
 
-    rendermime.addFactory(rendererFactory(() => app.hasPlugin(RUN_PLUGIN)));
+    rendermime.addFactory(
+      rendererFactory(
+        () => app.hasPlugin(RUN_PLUGIN),
+        source => linkPlaces(app, notebooks, source)
+      )
+    );
 
     // R code, such as the jupyter package, can tell that errors show as
     // panels. The comm stays the handshake with the kernel.

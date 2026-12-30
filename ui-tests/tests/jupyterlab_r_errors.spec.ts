@@ -350,3 +350,100 @@ test('the search takes what is typed, not the notebook', async ({ page }) => {
   await expect(field).toBeHidden();
   await expect(frames.filter({ hasText: 'stop' })).toBeFocused();
 });
+
+/** A cell, then one whose error comes from it and from a file. */
+const PLACES =
+  KERNEL === 'xr'
+    ? ['f <- function() {\n  g()\n}', 'source("helper.R")\nf()']
+    : [
+        'first = 1\nsecond = 2\nthird = 3',
+        [
+          'from IPython.display import display',
+          'def frame(call, parent, location, error=False):',
+          '    return {"call": call, "parent": parent, "error": error,',
+          '            "visible": True, "namespace": None, "scope": None,',
+          '            "location": {**location, "column": 3}}',
+          'condition = {"class": [], "call": None, "location": None,',
+          '             "message": [{"text": "here"}], "bullets": [], "footer": []}',
+          'display({"application/vnd.r-jupyter.error+json": {',
+          '    "version": 1, "ename": "ValueError", "evalue": "here",',
+          '    "conditions": [condition], "frames_omitted": 0, "frames": [',
+          '        frame("f()", 0, {"cell": 2, "line": 2}),',
+          '        frame("g()", 1, {"cell": 1, "line": 2}),',
+          '        frame("stop()", 2, {"file": "helper.R", "line": 2}, True)',
+          '    ]}}, raw=True)',
+          'raise ValueError("here")'
+        ].join('\n')
+      ];
+
+test('places lead to the cell or the file', async ({ page, tmpPath }) => {
+  await page.contents.uploadContent(
+    'g <- function() {\n  stop("here")\n}\n',
+    'text',
+    `${tmpPath}/helper.R`
+  );
+  await page.goto(`tree/${tmpPath}`);
+  await page.notebook.createNew(undefined, { kernel: KERNEL });
+  // The extension tells the kernel that it shows errors.
+  await page.waitForTimeout(1500);
+  await page.notebook.addCell('code', '');
+  for (const [i, source] of PLACES.entries()) {
+    await page.evaluate(
+      ({ i, source }) => {
+        const { content } = (window as any).jupyterapp.shell.currentWidget;
+        content.widgets[i].model.sharedModel.setSource(source);
+      },
+      { i, source }
+    );
+    await page.notebook.selectCells(i);
+    await page.keyboard.press('Control+Enter');
+    await expect(
+      page.locator('.jp-Notebook .jp-Cell').nth(i).locator('.jp-InputPrompt')
+    ).toHaveText(`[${i + 1}]:`);
+  }
+  await page.locator('.jp-RErrors-toggle').click();
+
+  /** The active cell, the mode, and the line of the cursor. */
+  const where = () =>
+    page.evaluate(() => {
+      const { content } = (window as any).jupyterapp.shell.currentWidget;
+      const line = content.activeCell.editor.getCursorPosition().line;
+      return [content.activeCellIndex, content.mode, line];
+    });
+  const frames = page.locator('.jp-RErrors-frame');
+  const inCell = frames.getByText('In [1], line 2');
+  await inCell.click();
+  await expect.poll(where).toEqual([0, 'edit', 1]);
+  await expect(page.locator('.jp-RErrors-problem')).toHaveCount(0);
+
+  // With the keyboard, from the tree.
+  await page.notebook.selectCells(1);
+  await frames.filter({ hasText: 'In [1], line 2' }).focus();
+  await page.keyboard.press('Space');
+  await expect.poll(where).toEqual([0, 'edit', 1]);
+
+  await page.keyboard.type('x');
+  await inCell.click();
+  await expect(inCell).toHaveText(/edited since it ran/);
+
+  await page.evaluate(() => {
+    const { content } = (window as any).jupyterapp.shell.currentWidget;
+    content.model.sharedModel.deleteCell(0);
+  });
+  await inCell.click();
+  await expect(inCell).toHaveText(/no longer in the notebook/);
+
+  await frames.getByText('helper.R:2').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const { context, content } = (window as any).jupyterapp.shell
+          .currentWidget;
+        return [
+          context.path.split('/').pop(),
+          content.editor?.getCursorPosition?.().line
+        ];
+      })
+    )
+    .toEqual(['helper.R', 1]);
+});

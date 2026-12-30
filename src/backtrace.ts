@@ -7,7 +7,7 @@ import type { IErrorData } from './data';
 import { element } from './dom';
 import type { Icon } from './icons';
 import { icon } from './icons';
-import { frameLabel, locationText } from './labels';
+import { frameLabel, locationNode } from './labels';
 import type { IFound } from './search';
 import { SEARCH_FROM, search, searchWords, splitWords } from './search';
 import type { ILine, INode } from './tree';
@@ -392,9 +392,10 @@ class Backtrace {
         element('span', 'jp-RErrors-size', plural(node.size, 'frame'))
       );
     }
-    const where = locationText(frame.location);
-    if (where) {
-      const place = element('span', 'jp-RErrors-location');
+    const place = locationNode(frame.location);
+    if (place) {
+      const where = place.textContent ?? '';
+      place.textContent = '';
       marked(place, where, words);
       item.appendChild(place);
     }
@@ -568,6 +569,13 @@ class Backtrace {
           this._focus(node.parent.key);
         }
       },
+      // To the code, where the places are links (src/goto.ts).
+      ' ': () =>
+        this._list
+          .querySelector<HTMLElement>(
+            `[data-key="${node.key}"] > .jp-RErrors-location`
+          )
+          ?.click(),
       ...(this._field.hidden ? {} : { Escape: () => this._closeSearch() }),
       Enter: () => {
         if (node.frame) {
