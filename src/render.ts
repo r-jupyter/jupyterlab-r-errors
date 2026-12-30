@@ -95,6 +95,9 @@ export function renderSpan(span: ISpan): Node {
   }
 
   node.classList.add(`jp-RErrors-${cls}`);
+  if (cls === 'run' && typeof span.code === 'string') {
+    node.dataset.code = span.code;
+  }
   return node;
 }
 

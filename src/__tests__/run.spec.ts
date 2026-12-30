@@ -19,6 +19,23 @@ describe('linkRunCode', () => {
   });
 });
 
+describe('a link with a text', () => {
+  it('runs its code, not its text', () => {
+    const panel = document.createElement('div');
+    panel.append(
+      renderSpan({ text: 'Create one', classes: ['run'], code: 'pkg::f("a")' }),
+      renderSpan({ text: 'f()', classes: ['run'], code: 'pkg::f()' })
+    );
+    linkRunCode(panel);
+    const links = Array.from(panel.querySelectorAll('a'));
+    expect(links.map(link => link.getAttribute('href'))).toEqual([
+      'x-r-run:pkg::f("a")',
+      'x-r-run:pkg::f()'
+    ]);
+    expect(panel.textContent).toBe('Create onef()');
+  });
+});
+
 describe('isCall', () => {
   it('tells calls from words', () => {
     for (const text of ['f()', 'a.b::c_d(1, "x")', 'a:::b()', 'f(\n1)']) {
