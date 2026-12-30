@@ -12,7 +12,7 @@ import type {
   ISpan
 } from './data';
 import { element } from './dom';
-import { callName, locationText } from './labels';
+import { callName, locationNode } from './labels';
 
 /** The class of the panel's root. */
 export const PANEL_CLASS = 'jp-RErrors';
@@ -130,9 +130,9 @@ function renderCondition(condition: ICondition, parent: boolean): HTMLElement {
 
   const header = element('div', 'jp-RErrors-header');
   header.append(...conditionHeader(condition, parent));
-  const where = locationText(condition.location);
+  const where = locationNode(condition.location);
   if (where) {
-    header.appendChild(element('span', 'jp-RErrors-location', where));
+    header.appendChild(where);
   }
   node.appendChild(header);
 

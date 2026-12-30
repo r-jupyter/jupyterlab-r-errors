@@ -117,6 +117,22 @@
   color: var(--jp-content-font-color2);
 }
 
+/* In a notebook, places lead to the code. */
+.jp-RErrors.jp-mod-links .jp-RErrors-location {
+  cursor: pointer;
+}
+
+.jp-RErrors.jp-mod-links .jp-RErrors-location:hover,
+.jp-RErrors.jp-mod-links .jp-RErrors-location:focus-visible {
+  color: var(--jp-content-link-color);
+  text-decoration: underline;
+  outline: none;
+}
+
+.jp-RErrors-problem {
+  font-style: italic;
+}
+
 .jp-RErrors-text {
   white-space: pre-wrap;
 }

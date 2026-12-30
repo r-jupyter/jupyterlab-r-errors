@@ -26,6 +26,9 @@ says how to read them.
 - **Nothing is lost:** icons next to the title unfold the whole tree, fold it back
   to the error, and show the frames that rlang hides, faded. The many calls of a
   function by itself are in one line.
+- **Places lead to the code:** a click on `In [3], line 1` goes to that line of the
+  cell, and one on `helper.R:12` opens the file there. In the tree, Space does it
+  too. When the cell is gone, or was edited since it ran, the panel says so.
 - **A search for long backtraces:** from 15 frames, a magnifier opens a field that
   finds frames by function, package or file, folded and hidden ones too. Escape
   closes it, and stays at the frame you went to.
