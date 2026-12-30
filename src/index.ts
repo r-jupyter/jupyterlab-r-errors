@@ -23,11 +23,16 @@ import {
 import type { IErrorData } from './data';
 import { renderError, renderPlainText } from './render';
 import { replaceErrorOutput } from './replace';
+import { linkRunCode, RUN_PLUGIN } from './run';
 
 /** The panel of an error, or null when it can't be drawn. */
-function drawPanel(data: IErrorData): HTMLElement | null {
+function drawPanel(data: IErrorData, runLinks: boolean): HTMLElement | null {
   try {
-    return renderError(data);
+    const panel = renderError(data);
+    if (runLinks) {
+      linkRunCode(panel);
+    }
+    return panel;
   } catch (reason) {
     console.warn(`${MIME_TYPE}: could not draw the panel`, reason);
     return null;
@@ -41,13 +46,18 @@ function drawPanel(data: IErrorData): HTMLElement | null {
  * comes with them, if any.
  */
 class RenderedRError extends Widget implements IRenderMime.IRenderer {
+  /** `runLinks` tells whether something handles links that run code. */
+  constructor(private readonly _runLinks: () => boolean) {
+    super();
+  }
+
   async renderModel(model: IRenderMime.IMimeModel): Promise<void> {
     const data = model.data[MIME_TYPE];
     // The error's text shows until there is a panel to replace it.
     this._data = null;
     this._replace();
     this.node.replaceChildren();
-    const panel = isErrorData(data) ? drawPanel(data) : null;
+    const panel = isErrorData(data) ? drawPanel(data, this._runLinks()) : null;
     if (isErrorData(data) && panel !== null) {
       this.node.appendChild(panel);
       this._data = isStandalone(model.metadata) ? null : data;
@@ -92,12 +102,14 @@ class RenderedRError extends Widget implements IRenderMime.IRenderer {
   private _replaced: IDisposable | null = null;
 }
 
-const rendererFactory: IRenderMime.IRendererFactory = {
+const rendererFactory = (
+  runLinks: () => boolean
+): IRenderMime.IRendererFactory => ({
   safe: true,
   mimeTypes: [MIME_TYPE],
   defaultRank: 50,
-  createRenderer: () => new RenderedRError()
-};
+  createRenderer: () => new RenderedRError(runLinks)
+});
 
 const plugin: JupyterFrontEndPlugin<void> = {
   id: '@r-jupyter/jupyterlab-errors:plugin',
@@ -115,7 +127,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       'JupyterLab extension @r-jupyter/jupyterlab-errors is activated!'
     );
 
-    rendermime.addFactory(rendererFactory);
+    rendermime.addFactory(rendererFactory(() => app.hasPlugin(RUN_PLUGIN)));
 
     // R code, such as the jupyter package, can tell that errors show as
     // panels. The comm stays the handshake with the kernel.
