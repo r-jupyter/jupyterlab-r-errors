@@ -19,6 +19,9 @@ says how to read them.
   with where each call is in the notebook, such as `In [3], line 1`.
 - **The full trace on demand:** **Show all frames** shows the whole tree,
   including the frames rlang hides, which are faded.
+- **Code to click:** with
+  [jupyterlab-r-run](https://github.com/r-jupyter/jupyterlab-r-run), the code
+  that an error says to run, from cli's `{.run pkg::fun()}`, is a link.
 
 ![The full backtrace of the dplyr error, as a tree](docs/images/full-backtrace.png)
 
