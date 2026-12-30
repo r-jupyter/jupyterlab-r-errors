@@ -220,6 +220,10 @@ says everything for readers without the extension; this is for rendering.
     inline markup, interpolated: `"{.arg x}"` is
     `{ "text": "x", "classes": ["arg"] }`, and `{.val {x}}` one span per
     value. For nested markup, cli gives the innermost class.
+    `{.run [text](code)}` also has the `code` to run: `{ "text": "text",
+"classes": ["run"], "code": "code" }`, from xeus-r later than 1.1.0. Without
+    `code`, the text of a `run` span is the code, or an older kernel left the
+    code out.
 
   Where the text comes from:
   - The error that ended the cell, raised by `cli::cli_abort()` or

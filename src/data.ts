@@ -22,6 +22,8 @@ export const FORMATS = [1];
 export interface ISpan {
   text: string;
   classes?: string[];
+  /** The code of `{.run [text](code)}`, from xeus-r later than 1.1.0. */
+  code?: string;
 }
 
 export type BulletType =
